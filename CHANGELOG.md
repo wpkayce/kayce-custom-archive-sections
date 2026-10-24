@@ -7,6 +7,12 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [2.2.1] — 2026-10-24
+
+### Fixed
+
+- **CPT singles** location never matched. `resolve_locations()` tested `is_single()` before the CPT-singles branch, and `is_single()` is true for every post type except pages and attachments, so custom post type singles always resolved to `single_post`. The check is now `is_singular('post')`, so CPT singles reach `cpt_singles` and `single_post` covers blog posts only. Applies to both the classic and block-theme pipelines, which share `resolve_locations()`.
+
 ## [2.2.0] — 2026-10-13
 
 ### Added

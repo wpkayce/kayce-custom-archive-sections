@@ -498,7 +498,10 @@ class KCAS_Frontend
 		}
 
 		// ── Standard single posts ─────────────────────────────────────────────
-		if (is_single()) {
+		// is_singular('post'), not is_single(): is_single() is also true for
+		// custom post types, which would route every CPT single here and keep
+		// the cpt_singles branch below from ever matching.
+		if (is_singular('post')) {
 			// Include the post ID in the cache key so each post gets its own
 			// cached copy — required because dynamic blocks (e.g. core/post-title)
 			// resolve to the specific post being viewed.
