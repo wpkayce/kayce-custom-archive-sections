@@ -182,6 +182,16 @@ class KCAS_Cache
 	}
 
 	/**
+	 * Bust the cache of one location.
+	 *
+	 * @param string $location
+	 */
+	public static function bust_location($location)
+	{
+		self::increment_version($location);
+	}
+
+	/**
 	 * Bust every location's cache. Used on plugin deactivation.
 	 */
 	public static function bust_all()

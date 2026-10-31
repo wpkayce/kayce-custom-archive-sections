@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Plugin Name:       Kayce Custom Archive Sections
- * Plugin URI:        https://github.com/wpkayce/kayce-custom-archive-sections
- * Description:       Create and manage reusable content sections that automatically display before or after posts on your blog index and category archive pages. Designed to work seamlessly with Gutenberg and Elementor.
- * Version:           2.2.1
+ * Plugin Name:       Kayce Sections – Add Content to Category & Archive Pages
+ * Plugin URI:        https://wpkayce.io/plugins/kayce-custom-archive-sections/
+ * Description:       Add banners, sign-up forms and other content before or after the posts on category, blog, tag, search and WooCommerce archive pages. Build sections with the block editor or Elementor.
+ * Version:           2.3.0
  * Author:            wpkayce
  * Author URI:        https://wpkayce.io
  * Text Domain:       kayce-custom-archive-sections
@@ -21,7 +21,7 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-define('KCAS_PLUGIN_VERSION', '2.2.1');
+define('KCAS_PLUGIN_VERSION', '2.3.0');
 define('KCAS_PLUGIN_FILE', __FILE__);
 define('KCAS_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('KCAS_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -46,7 +46,7 @@ register_activation_hook(__FILE__, 'kcas_activate');
  */
 function kcas_activation_notice()
 {
-	if (! get_transient('kcas_activation_notice')) {
+	if (! get_transient('kcas_activation_notice') || ! current_user_can('edit_posts')) {
 		return;
 	}
 	delete_transient('kcas_activation_notice');
@@ -55,7 +55,7 @@ function kcas_activation_notice()
 	?>
 	<div class="notice notice-success is-dismissible">
 		<p>
-			<strong><?php esc_html_e('Kayce Custom Archive Sections is active!', 'kayce-custom-archive-sections'); ?></strong>
+			<strong><?php esc_html_e('Kayce Sections is active!', 'kayce-custom-archive-sections'); ?></strong>
 			<?php esc_html_e('Ready to add content to your archive pages.', 'kayce-custom-archive-sections'); ?>
 			&nbsp;<a href="<?php echo esc_url($add_new_url); ?>" class="button button-primary button-small">
 				<?php esc_html_e('Create your first section →', 'kayce-custom-archive-sections'); ?>
@@ -65,6 +65,40 @@ function kcas_activation_notice()
 	<?php
 }
 add_action('admin_notices', 'kcas_activation_notice');
+
+/**
+ * Links on the Plugins screen.
+ *
+ * @param string[] $links Existing links.
+ * @return string[]
+ */
+function kcas_action_links($links)
+{
+	$extra = array(
+		'<a href="' . esc_url(admin_url('edit.php?post_type=kcas_section')) . '">' . esc_html__('Sections', 'kayce-custom-archive-sections') . '</a>',
+		'<a href="' . esc_url(admin_url('edit.php?post_type=kcas_section&page=kcas-settings')) . '">' . esc_html__('Settings', 'kayce-custom-archive-sections') . '</a>',
+	);
+	return array_merge($extra, $links);
+}
+add_filter('plugin_action_links_' . plugin_basename(__FILE__), 'kcas_action_links');
+
+/**
+ * Documentation and support links under the plugin's description.
+ *
+ * @param string[] $links Existing links.
+ * @param string   $file  Plugin file.
+ * @return string[]
+ */
+function kcas_row_meta($links, $file)
+{
+	if (plugin_basename(__FILE__) !== $file) {
+		return $links;
+	}
+	$links[] = '<a href="https://wpkayce.io/docs/kayce-custom-archive-sections/" target="_blank" rel="noopener noreferrer">' . esc_html__('Documentation', 'kayce-custom-archive-sections') . '</a>';
+	$links[] = '<a href="https://wpkayce.io/support/?plugin=kayce-custom-archive-sections" target="_blank" rel="noopener noreferrer">' . esc_html__('Support', 'kayce-custom-archive-sections') . '</a>';
+	return $links;
+}
+add_filter('plugin_row_meta', 'kcas_row_meta', 10, 2);
 
 /**
  * Flush rewrite rules on deactivation for a clean slate.

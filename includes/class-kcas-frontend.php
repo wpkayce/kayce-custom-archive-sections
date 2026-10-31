@@ -81,10 +81,16 @@ class KCAS_Frontend
 
 	/**
 	 * Enqueue the minimal frontend stylesheet.
-	 * Only loaded on archive/singular pages where sections can appear.
+	 * Only loaded once a section is published, and only on archive/singular
+	 * pages where sections can appear.
 	 */
 	public function enqueue_frontend_assets()
 	{
+		$counts = wp_count_posts($this->post_type);
+		if (empty($counts->publish)) {
+			return;
+		}
+
 		if (
 			! is_home() &&
 			! is_front_page() &&
@@ -106,6 +112,11 @@ class KCAS_Frontend
 			array(),
 			KCAS_PLUGIN_VERSION
 		);
+
+		// Block themes place sections from PHP, so they never need the script below.
+		if (wp_is_block_theme()) {
+			return;
+		}
 
 		// Repositioning script for 'before_content' sections on themes that
 		// don't provide an 'after header' action hook. Runs before first paint

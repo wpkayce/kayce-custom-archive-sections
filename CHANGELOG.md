@@ -7,6 +7,30 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [2.3.0] — 2026-10-31
+
+### Changed
+
+- Display name is now **Kayce Sections – Add Content to Category & Archive Pages**. The slug and text domain are unchanged.
+- Publishing a section needs `edit_others_posts`, so Authors can no longer publish content that shows site-wide.
+- Front-end CSS and JS load only once a section is published; block themes skip `frontend.js`.
+
+### Security
+
+- Reorder and duplicate check `edit_post` for each section instead of the general `edit_posts`.
+- The activation notice is limited to users who can create sections.
+
+### Fixed
+
+- Bulk activate and deactivate now clear the cache, so a deactivated section stops showing straight away.
+- Changing a section's location clears the old location's cache.
+- Duplicate copies `_kcas_taxonomy` and `_kcas_terms`.
+- Uninstall removes `kcas_cache_expiry_hours`, cached transients and trashed sections.
+
+### Added
+
+- Documentation and Support links on the Plugins screen and Settings page.
+
 ## [2.2.1] — 2026-10-24
 
 ### Fixed

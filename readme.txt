@@ -1,20 +1,22 @@
-=== Kayce Custom Archive Sections ===
+=== Kayce Sections – Add Content to Category & Archive Pages ===
 Contributors: wpkayce
-Tags: archive, content sections, blog, category, gutenberg
+Tags: category page, archive page, woocommerce category, content sections, block editor
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.1
+Stable tag: 2.3.0
 License: GPL-2.0+
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Add reusable content sections before or after posts on any archive page — blog index, categories, tags, authors, search results, and more.
+Add banners, sign-up forms and custom content to category, blog, tag and WooCommerce archive pages. No theme edits. Works with any theme.
 
 == Description ==
 
+[Documentation](https://wpkayce.io/docs/kayce-custom-archive-sections/) | [Plugin page](https://wpkayce.io/plugins/kayce-custom-archive-sections/) | [Support](https://wpkayce.io/support/?plugin=kayce-custom-archive-sections)
+
 Your theme decides what your blog index, category archives, tag pages and search results look like — and usually gives you nowhere to put your own content on them. Adding a newsletter sign-up beneath your blog feed, a disclaimer at the top of one particular category, or a seasonal banner that retires itself on a set date normally means editing theme files, and losing that work the next time the theme updates.
 
-**Kayce Custom Archive Sections** turns each of those into an ordinary WordPress post. Write it, publish it once, and tell it which pages it belongs on. Nothing is hard-coded into your theme, so nothing breaks when your theme changes.
+**Kayce Sections** turns each of those into an ordinary WordPress post. Write it, publish it once, and tell it which pages it belongs on. Nothing is hard-coded into your theme, so nothing breaks when your theme changes.
 
 Because each section is a regular post, you design it with the **block editor (Gutenberg)** or **Elementor** — there is no shortcode syntax to learn and no page-builder lock-in. You choose where it appears, whether it sits above or below the posts, and who gets to see it.
 
@@ -68,7 +70,7 @@ Both respect every display control (scheduling, roles, devices, login state).
 **Performance & security:**
 
 * **Transient caching** — sections are cached per location, position, and login state; cache is busted automatically when a section is saved or the plugin is deactivated
-* Admin CSS and JavaScript load **only on the Archive Sections edit screen** — zero frontend asset overhead
+* Admin CSS and JavaScript load **only on the Archive Sections screens**; front-end CSS and JavaScript load only once you have published a section, and block themes need no script at all
 * All inputs validated against whitelists; category IDs cast with `absint()`; nonces verified with `sanitize_key()`
 * Works with all standard caching plugins
 
@@ -94,7 +96,7 @@ Both respect every display control (scheduling, roles, devices, login state).
 **From the WordPress Plugin Directory**
 
 1. Go to **Plugins → Add New** in your WordPress admin.
-2. Search for **Kayce Custom Archive Sections**.
+2. Search for **Kayce Sections**.
 3. Click **Install Now**, then **Activate**.
 
 **Manual Installation**
@@ -167,6 +169,35 @@ The included `uninstall.php` permanently deletes all Archive Section posts and t
 4. The full set of display controls: position, visibility by login state, a date range to show within, device targeting, and user roles.
 
 == Changelog ==
+
+= 2.3.0 =
+**Renamed**
+
+* The plugin is now called **Kayce Sections**. Its address, settings and your sections are unchanged. In your menu it is still **Archive Sections**.
+
+**Security**
+
+* Reordering and duplicating sections now check that you may edit that section, not just any post.
+* Publishing a section now needs Editor rights, because one section can appear on many pages. Authors can still write sections and submit them for review.
+* The welcome notice shows only to users who can create sections.
+
+**Fixes**
+
+* Deactivating or activating sections with a bulk action now takes effect straight away, instead of waiting for the cache to expire.
+* Moving a section to another location now removes it from the old location straight away.
+* Duplicating a section now keeps its taxonomy and specific-term settings.
+
+**Performance**
+
+* Front-end CSS and JavaScript no longer load until you have published a section.
+* Block themes no longer load the repositioning script, which only classic themes need.
+* Uninstalling now also removes the cache setting, cached section lists and trashed sections.
+
+**Other**
+
+* Added Documentation and Support links on the Plugins screen and the Settings page.
+* Updated the translation template.
+* Tested with WordPress 7.1 on PHP 8.1 to 8.4.
 
 = 2.2.1 =
 **Fix**
@@ -294,6 +325,9 @@ The included `uninstall.php` permanently deletes all Archive Section posts and t
 
 == Upgrade Notice ==
 
+= 2.3.0 =
+Renamed to Kayce Sections, with security and cache fixes. Publishing a section now needs Editor rights; Authors can submit sections for review. Your sections and settings are unchanged.
+
 = 2.2.1 =
 Fixes sections set to CPT singles never appearing on custom post type pages. If you had a Single posts section showing on custom post type pages, it now shows on blog posts only — use CPT singles for those pages.
 
@@ -304,13 +338,13 @@ Adds a Specific terms location, so a section can target individual terms inside 
 Adds a Custom taxonomy archives location, so sections can now target WooCommerce product categories and any other custom taxonomy, plus an Archive Section block for embedding a section without a shortcode. Both additions are optional; existing sections are unaffected and no migration is required.
 
 = 2.0.0 =
-Major feature update — adds five new locations (Front page, All pages, Specific pages, CPT archives, CPT singles), display scheduling, device visibility, user role targeting, the `[kcas_section id="X"]` shortcode, and drag-drop list table reordering. All new fields are optional with safe defaults; no data migration required; existing sections are unaffected.
+Major feature update: five new locations, display scheduling, device visibility, user role targeting, the `[kcas_section]` shortcode and drag-drop reordering. New fields are optional, and no data migration is needed.
 
 = 1.1.1 =
-Bug fix release — resolves section display issues on FSE / block themes (single posts, After Header position, layout style breaking on reload), post content disappearing after sections render, stale output after theme switch, and After Header sections staying inside the sidebar column on ColorMag and similar themes.
+Bug fix release: resolves display issues on block themes, post content disappearing after sections render, stale output after a theme switch, and After Header sections staying inside the sidebar on some themes.
 
 = 1.1.0 =
-Major feature update — adds a new After Header position with cross-theme support, Quick Edit, bulk actions, sortable columns, a Settings page for cache control, single-post support, a fully redesigned meta box UI, and fixes for dynamic block context on single posts and archive pages. No data migration or manual steps required; simply update and activate.
+Major feature update: After Header position, Quick Edit, bulk actions, sortable columns, a Settings page, single-post support and a redesigned meta box. No data migration or manual steps required.
 
 = 1.0.0 =
 Initial release — no upgrade steps required.

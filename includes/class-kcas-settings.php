@@ -124,6 +124,11 @@ class KCAS_Settings {
 				submit_button();
 				?>
 			</form>
+			<p>
+				<a href="https://wpkayce.io/docs/kayce-custom-archive-sections/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Documentation', 'kayce-custom-archive-sections' ); ?></a>
+				|
+				<a href="https://wpkayce.io/support/?plugin=kayce-custom-archive-sections" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get support', 'kayce-custom-archive-sections' ); ?></a>
+			</p>
 		</div>
 		<?php
 	}

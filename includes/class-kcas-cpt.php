@@ -74,6 +74,9 @@ class KCAS_CPT {
 			'menu_position'      => 25,
 			'menu_icon'          => 'dashicons-layout',
 			'capability_type'    => 'post',
+			'map_meta_cap'       => true,
+			// A published section shows on many pages at once, so publishing takes more than an Author's rights.
+			'capabilities'       => array( 'publish_posts' => 'edit_others_posts' ),
 			'supports'           => array( 'title', 'editor', 'page-attributes' ),
 			'has_archive'        => false,
 			'rewrite'            => false,

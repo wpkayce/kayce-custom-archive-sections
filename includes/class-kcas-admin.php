@@ -938,6 +938,12 @@ class KCAS_Admin
 			$location = '';
 		}
 
+		// Moving a section must also clear the cache of the location it left.
+		$previous_location = (string) get_post_meta($post_id, $this->meta_location, true);
+		if ('' !== $previous_location && $previous_location !== $location) {
+			KCAS_Cache::bust_location($previous_location);
+		}
+
 		if ('' !== $location) {
 			update_post_meta($post_id, $this->meta_location, $location);
 		} else {
@@ -1075,7 +1081,7 @@ class KCAS_Admin
 		// ── v1.3.0: Devices ──────────────────────────────────────────────────
 		$allowed_devices = array('desktop', 'tablet', 'mobile');
 		if (! empty($_POST['kcas_devices'])) {
-			$raw_devices = array_map('sanitize_key', array_map('wp_unslash', (array) $_POST['kcas_devices']));
+			$raw_devices = array_map('sanitize_key', (array) wp_unslash($_POST['kcas_devices']));
 			$devices     = array_values(
 				array_filter($raw_devices, static function ($d) use ($allowed_devices) {
 					return in_array($d, $allowed_devices, true);
@@ -1093,7 +1099,7 @@ class KCAS_Admin
 		if (isset($_POST['kcas_meta_nonce'])) {
 			$all_role_keys = array_keys(wp_roles()->roles);
 			if (! empty($_POST['kcas_roles'])) {
-				$raw_roles = array_map('sanitize_key', array_map('wp_unslash', (array) $_POST['kcas_roles']));
+				$raw_roles = array_map('sanitize_key', (array) wp_unslash($_POST['kcas_roles']));
 				$roles     = array_values(
 					array_filter($raw_roles, static function ($r) use ($all_role_keys) {
 						return in_array($r, $all_role_keys, true);
@@ -1286,7 +1292,7 @@ class KCAS_Admin
 			return $actions;
 		}
 
-		if (! current_user_can('edit_posts')) {
+		if (! current_user_can('edit_post', $post->ID)) {
 			return $actions;
 		}
 
@@ -1329,7 +1335,7 @@ class KCAS_Admin
 		}
 
 		// Capability check.
-		if (! current_user_can('edit_posts')) {
+		if (! current_user_can('edit_post', $original_id)) {
 			wp_die(esc_html__('You do not have permission to do this.', 'kayce-custom-archive-sections'));
 		}
 
@@ -1368,6 +1374,8 @@ class KCAS_Admin
 			$this->meta_categories,
 			'_kcas_pages',
 			'_kcas_cpt',
+			'_kcas_taxonomy',
+			'_kcas_terms',
 			'_kcas_date_from',
 			'_kcas_date_to',
 			'_kcas_devices',
@@ -1408,7 +1416,7 @@ class KCAS_Admin
 			wp_send_json_error(array('message' => __('Permission denied.', 'kayce-custom-archive-sections')));
 		}
 
-		$order = isset($_POST['order']) ? (array) $_POST['order'] : array();
+		$order = isset($_POST['order']) ? array_map('absint', (array) wp_unslash($_POST['order'])) : array();
 
 		if (empty($order)) {
 			wp_send_json_error(array('message' => __('No order data received.', 'kayce-custom-archive-sections')));
@@ -1419,8 +1427,8 @@ class KCAS_Admin
 			if (! $post_id) {
 				continue;
 			}
-			// Guard: only update our own CPT posts.
-			if (get_post_type($post_id) !== $this->post_type) {
+			// Guard: only update our own CPT posts, and only those this user may edit.
+			if (get_post_type($post_id) !== $this->post_type || ! current_user_can('edit_post', $post_id)) {
 				continue;
 			}
 			wp_update_post(array(
@@ -1525,6 +1533,9 @@ class KCAS_Admin
 			update_post_meta((int) $post_id, $this->meta_active, $value);
 			$count++;
 		}
+
+		// The cached section list holds active sections only.
+		KCAS_Cache::bust_all();
 
 		return add_query_arg(
 			array(
