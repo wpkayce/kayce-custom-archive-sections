@@ -286,7 +286,9 @@ class KCAS_Frontend
 		$block_name = isset($block['blockName']) ? $block['blockName'] : '';
 
 		// ── Path 1: archive pages via core/query (inherit:true) ──────────────────
-		if ('core/query' === $block_name) {
+		// WooCommerce block templates list products with its own Product Collection
+		// block instead, so shop and product category archives are matched the same way.
+		if ('core/query' === $block_name || 'woocommerce/product-collection' === $block_name) {
 			// Only wrap Query blocks that inherit the main archive query.
 			if (empty($block['attrs']['query']['inherit'])) {
 				return $block_content;

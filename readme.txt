@@ -179,6 +179,7 @@ The included `uninstall.php` permanently deletes all Archive Section posts and t
 == Changelog ==
 
 = 2.3.1 =
+* Fix: sections now appear on WooCommerce shop and product category pages with block themes such as Twenty Twenty-Five, which list products with the Product Collection block.
 * New FAQs about WooCommerce category pages and newsletter sign-ups, with links to step-by-step guides.
 
 = 2.3.0 =
@@ -335,6 +336,9 @@ The included `uninstall.php` permanently deletes all Archive Section posts and t
 * `uninstall.php` for clean removal.
 
 == Upgrade Notice ==
+
+= 2.3.1 =
+Fixes sections not showing on WooCommerce shop and product category pages with block themes.
 
 = 2.3.0 =
 Renamed to Kayce Sections, with security and cache fixes. Publishing a section now needs Editor rights; Authors can submit sections for review. Your sections and settings are unchanged.
