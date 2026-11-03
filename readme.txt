@@ -4,7 +4,7 @@ Tags: category page, archive page, woocommerce category, content sections, block
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.3.1
 License: GPL-2.0+
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Add banners, sign-up forms and custom content to category, blog, tag and WooComm
 
 == Description ==
 
-[Documentation](https://wpkayce.io/docs/kayce-custom-archive-sections/) | [Plugin page](https://wpkayce.io/plugins/kayce-custom-archive-sections/) | [Support](https://wpkayce.io/support/?plugin=kayce-custom-archive-sections)
+[Documentation](https://wpkayce.io/docs/kayce-custom-archive-sections/) | [Plugin page](https://wpkayce.io/plugins/kayce-custom-archive-sections/) | [Guides](https://wpkayce.io/category/wordpress-guides/) | [Support](https://wpkayce.io/support/?plugin=kayce-custom-archive-sections)
 
 Your theme decides what your blog index, category archives, tag pages and search results look like — and usually gives you nowhere to put your own content on them. Adding a newsletter sign-up beneath your blog feed, a disclaimer at the top of one particular category, or a seasonal banner that retires itself on a set date normally means editing theme files, and losing that work the next time the theme updates.
 
@@ -121,6 +121,14 @@ Both respect every display control (scheduling, roles, devices, login state).
 
 == Frequently Asked Questions ==
 
+= Can I add text, an FAQ or a banner to WooCommerce category pages? =
+
+Yes. Choose **Custom taxonomy archives** and the product category taxonomy to show a section on every product category page, or **Specific terms** to pick individual categories. Set the position to show it above or below the products. See [how to add content to WooCommerce category pages](https://wpkayce.io/add-content-woocommerce-category-pages/).
+
+= Can I add a newsletter sign-up to my blog page? =
+
+Yes. Choose **Blog index** or **All categories** as the location, add your newsletter plugin's block to the section, and set the visibility to logged-out visitors if you like. See [how to add a banner or sign-up form](https://wpkayce.io/wordpress-category-page-banner/).
+
 = Does this work with any theme? =
 
 Yes — including Full Site Editing (block) themes like Twenty Twenty-Five. The plugin automatically detects whether your active theme is a classic or block theme and uses the correct rendering pipeline for each.
@@ -169,6 +177,9 @@ The included `uninstall.php` permanently deletes all Archive Section posts and t
 4. The full set of display controls: position, visibility by login state, a date range to show within, device targeting, and user roles.
 
 == Changelog ==
+
+= 2.3.1 =
+* New FAQs about WooCommerce category pages and newsletter sign-ups, with links to step-by-step guides.
 
 = 2.3.0 =
 **Renamed**
