@@ -4,7 +4,7 @@ Tags: category page, archive page, woocommerce category, content sections, block
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.1
+Stable tag: 2.4.0
 License: GPL-2.0+
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -178,6 +178,17 @@ The included `uninstall.php` permanently deletes all Archive Section posts and t
 
 == Changelog ==
 
+= 2.4.0 =
+**New**
+
+* **Preview a section before anyone else sees it.** A Preview link now sits on each row of the Archive Sections list, and the editor's Preview button opens the same thing. It loads a page the section targets, outlines the section and scrolls to it.
+* The preview works on drafts and on sections that are switched off, outside their schedule, or limited to devices or roles you are not using. That is usually the moment you want to look at it. Only users who can edit the section see the preview; to everyone else the page looks normal, and preview pages are never indexed.
+* The editor now explains when a section cannot be previewed, instead of quietly hiding the button.
+
+**For developers**
+
+* New filter `kcas_sections_data` runs after the cache is written, so anything added through it is never cached. Items may carry `'force' => true` to skip the published and visibility checks.
+
 = 2.3.1 =
 * Fix: sections now appear on WooCommerce shop and product category pages with block themes such as Twenty Twenty-Five, which list products with the Product Collection block.
 * New FAQs about WooCommerce category pages and newsletter sign-ups, with links to step-by-step guides.
@@ -336,6 +347,9 @@ The included `uninstall.php` permanently deletes all Archive Section posts and t
 * `uninstall.php` for clean removal.
 
 == Upgrade Notice ==
+
+= 2.4.0 =
+Adds a Preview link to the Archive Sections list and the section editor. It shows the section on a page it targets, including while it is still a draft or switched off. Nothing else changes and no migration is needed.
 
 = 2.3.1 =
 Fixes sections not showing on WooCommerce shop and product category pages with block themes.

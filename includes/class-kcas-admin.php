@@ -743,17 +743,27 @@ class KCAS_Admin
 			<p class="kcas-field-hint"><?php esc_html_e('Leave all unchecked to show to all users.', 'kayce-custom-archive-sections'); ?></p>
 		</div>
 
-		<?php /* ── Preview link ── */ ?>
-		<?php $preview_url = $this->get_preview_url($location, $categories); ?>
-		<?php if ($preview_url) : ?>
-			<div class="kcas-divider"></div>
-			<div class="kcas-section kcas-section--preview">
-				<a href="<?php echo esc_url($preview_url); ?>" target="_blank" class="kcas-preview-btn">
+		<?php /* ── Preview ── */ ?>
+		<?php
+		$preview_base = $this->get_preview_url($location, $categories, $post->ID);
+		$preview_url  = $preview_base ? KCAS_Preview::url($post->ID, $preview_base) : '';
+		?>
+		<div class="kcas-divider"></div>
+		<div class="kcas-section kcas-section--preview">
+			<?php if ($preview_url) : ?>
+				<a href="<?php echo esc_url($preview_url); ?>" target="_blank" rel="noopener" class="kcas-preview-btn">
 					<span class="dashicons dashicons-external"></span>
-					<?php esc_html_e('Preview archive page', 'kayce-custom-archive-sections'); ?>
+					<?php esc_html_e('Preview section', 'kayce-custom-archive-sections'); ?>
 				</a>
-			</div>
-		<?php endif; ?>
+				<p class="kcas-field-hint">
+					<?php esc_html_e('Opens a page this section targets, with the section outlined. Only you can see it, so you can check a draft before anyone else does.', 'kayce-custom-archive-sections'); ?>
+				</p>
+			<?php elseif ('' === $location) : ?>
+				<p class="kcas-field-hint"><?php esc_html_e('Choose a location above to preview this section.', 'kayce-custom-archive-sections'); ?></p>
+			<?php else : ?>
+				<p class="kcas-field-hint"><?php esc_html_e('There is no published page for this location yet, so there is nowhere to preview it.', 'kayce-custom-archive-sections'); ?></p>
+			<?php endif; ?>
+		</div>
 
 <?php
 	}
@@ -765,9 +775,15 @@ class KCAS_Admin
 	 * @param array  $categories Saved category IDs.
 	 * @return string|null
 	 */
-	private function get_preview_url($location, $categories)
+	private function get_preview_url($location, $categories, $post_id = 0)
 	{
 		global $post;
+
+		// Callers on the list table pass the row's ID; the editor relies on the
+		// global, which is the section being edited.
+		if (! $post_id && isset($post->ID)) {
+			$post_id = (int) $post->ID;
+		}
 
 		switch ($location) {
 			case 'blog_index':
@@ -799,8 +815,8 @@ class KCAS_Admin
 
 			case 'specific_pages':
 				// Use the currently-edited post's saved pages list for the preview.
-				if (isset($post->ID)) {
-					$saved_pages = get_post_meta($post->ID, '_kcas_pages', true);
+				if ($post_id) {
+					$saved_pages = get_post_meta($post_id, '_kcas_pages', true);
 					if (is_array($saved_pages) && ! empty($saved_pages)) {
 						return get_permalink((int) reset($saved_pages));
 					}
@@ -824,8 +840,8 @@ class KCAS_Admin
 				return get_year_link((int) gmdate('Y'));
 
 			case 'cpt_archives':
-				if (isset($post->ID)) {
-					$cpt_slug = get_post_meta($post->ID, '_kcas_cpt', true);
+				if ($post_id) {
+					$cpt_slug = get_post_meta($post_id, '_kcas_cpt', true);
 					if ('' !== $cpt_slug) {
 						$url = get_post_type_archive_link(sanitize_key($cpt_slug));
 						if ($url) {
@@ -839,8 +855,8 @@ class KCAS_Admin
 			// preview the first term that actually has posts. A term with no
 			// posts would render an empty archive and look like a broken link.
 			case 'taxonomy_archives':
-				if (isset($post->ID)) {
-					$tax_slug = sanitize_key((string) get_post_meta($post->ID, '_kcas_taxonomy', true));
+				if ($post_id) {
+					$tax_slug = sanitize_key((string) get_post_meta($post_id, '_kcas_taxonomy', true));
 					if ('' !== $tax_slug && taxonomy_exists($tax_slug)) {
 						$terms = get_terms(
 							array(
@@ -861,8 +877,8 @@ class KCAS_Admin
 
 			// v2.2.0 — preview the first term the section actually targets.
 			case 'specific_terms':
-				if (isset($post->ID)) {
-					$picked = get_post_meta($post->ID, '_kcas_terms', true);
+				if ($post_id) {
+					$picked = get_post_meta($post_id, '_kcas_terms', true);
 					if (is_array($picked) && ! empty($picked)) {
 						$url = get_term_link((int) reset($picked));
 						if (! is_wp_error($url)) {
@@ -873,8 +889,8 @@ class KCAS_Admin
 				return null;
 
 			case 'cpt_singles':
-				if (isset($post->ID)) {
-					$cpt_slug = get_post_meta($post->ID, '_kcas_cpt', true);
+				if ($post_id) {
+					$cpt_slug = get_post_meta($post_id, '_kcas_cpt', true);
 					if ('' !== $cpt_slug) {
 						$cpt_posts = get_posts(array('post_type' => sanitize_key($cpt_slug), 'numberposts' => 1, 'post_status' => 'publish'));
 						if (! empty($cpt_posts)) {
@@ -1304,6 +1320,22 @@ class KCAS_Admin
 			),
 			admin_url('admin-post.php')
 		);
+
+		$saved_cats = get_post_meta($post->ID, $this->meta_categories, true);
+
+		$preview_base = $this->get_preview_url(
+			(string) get_post_meta($post->ID, $this->meta_location, true),
+			is_array($saved_cats) ? $saved_cats : array(),
+			$post->ID
+		);
+
+		if ($preview_base) {
+			$actions['kcas_preview'] = sprintf(
+				'<a href="%s" target="_blank" rel="noopener">%s</a>',
+				esc_url(KCAS_Preview::url($post->ID, $preview_base)),
+				esc_html__('Preview', 'kayce-custom-archive-sections')
+			);
+		}
 
 		$actions['kcas_duplicate'] = sprintf(
 			'<a href="%s">%s</a>',

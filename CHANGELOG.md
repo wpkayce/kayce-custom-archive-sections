@@ -7,6 +7,28 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [2.4.0] — 2026-12-02
+
+### Added
+
+- Front-end preview of a single section, from both the Archive Sections list (new **Preview** row action) and the section editor. The link carries the section ID and a nonce; for a user who passes `edit_post` on that section it renders even when the section is a draft, inactive, outside its schedule, or limited to other devices or roles, outlines it and scrolls to it. Everyone else gets an ordinary page view, and preview requests are `noindex`.
+- Filter `kcas_sections_data( $sections_data, $location, $position, $extra )`, applied after the cache is written so additions are never cached. An item may carry `'force' => true` to bypass the published and visibility gates.
+
+### Changed
+
+- The editor's preview control is always present. It used to disappear with no explanation when no target page could be resolved; it now says why.
+- `KCAS_Admin::get_preview_url()` takes an explicit `$post_id` instead of depending on the `$post` global, so the list table can resolve a URL per row.
+
+## [2.3.1] — 2026-11-03
+
+### Fixed
+
+- Sections never appeared on WooCommerce shop and product category archives in block themes. Those templates use `woocommerce/product-collection` rather than `core/query`, and the render_block injection path only recognised the latter. It now accepts both.
+
+### Changed
+
+- Readme FAQs and guide links.
+
 ## [2.3.0] — 2026-10-31
 
 ### Changed
@@ -212,6 +234,10 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+[2.4.0]: https://github.com/wpkayce/kayce-custom-archive-sections/compare/v2.3.1...v2.4.0
+[2.3.1]: https://github.com/wpkayce/kayce-custom-archive-sections/compare/v2.3.0...v2.3.1
+[2.3.0]: https://github.com/wpkayce/kayce-custom-archive-sections/compare/v2.2.1...v2.3.0
+[2.2.1]: https://github.com/wpkayce/kayce-custom-archive-sections/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/wpkayce/kayce-custom-archive-sections/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/wpkayce/kayce-custom-archive-sections/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/wpkayce/kayce-custom-archive-sections/compare/v1.1.1...v2.0.0

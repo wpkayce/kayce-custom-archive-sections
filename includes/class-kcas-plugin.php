@@ -45,6 +45,7 @@ class KCAS_Plugin {
 		require_once KCAS_PLUGIN_DIR . 'includes/class-kcas-frontend.php';
 		require_once KCAS_PLUGIN_DIR . 'includes/class-kcas-settings.php';
 		require_once KCAS_PLUGIN_DIR . 'includes/class-kcas-block.php';
+		require_once KCAS_PLUGIN_DIR . 'includes/class-kcas-preview.php';
 
 		new KCAS_CPT( self::POST_TYPE );
 		new KCAS_Settings( self::POST_TYPE );
@@ -76,6 +77,8 @@ class KCAS_Plugin {
 		// The block renders through the frontend instance so that embedding a
 		// section with the block and with [kcas_section] cannot diverge.
 		new KCAS_Block( $frontend, self::POST_TYPE );
+
+		new KCAS_Preview( self::POST_TYPE );
 	}
 
 }

@@ -4,7 +4,7 @@
  * Plugin Name:       Kayce Sections – Add Content to Category & Archive Pages
  * Plugin URI:        https://wpkayce.io/plugins/kayce-custom-archive-sections/
  * Description:       Add banners, sign-up forms and other content before or after the posts on category, blog, tag, search and WooCommerce archive pages. Build sections with the block editor or Elementor.
- * Version:           2.3.1
+ * Version:           2.4.0
  * Author:            wpkayce
  * Author URI:        https://wpkayce.io
  * Text Domain:       kayce-custom-archive-sections
@@ -21,7 +21,7 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-define('KCAS_PLUGIN_VERSION', '2.3.1');
+define('KCAS_PLUGIN_VERSION', '2.4.0');
 define('KCAS_PLUGIN_FILE', __FILE__);
 define('KCAS_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('KCAS_PLUGIN_URL', plugin_dir_url(__FILE__));

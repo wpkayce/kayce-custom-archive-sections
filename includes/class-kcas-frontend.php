@@ -630,6 +630,21 @@ class KCAS_Frontend
 			KCAS_Cache::set($location, $position, $sections_data, $extra);
 		}
 
+		/**
+		 * Last chance to add or remove sections for this location and position.
+		 *
+		 * Applied after the cache is written, so anything added here is never
+		 * stored. An item may carry 'force' => true to skip the published and
+		 * visibility gates below. The preview uses that to show a draft or
+		 * deactivated section to the person editing it, and nothing else should.
+		 *
+		 * @param array  $sections_data Items of ['id' => int, 'content' => string, 'force' => bool].
+		 * @param string $location
+		 * @param string $position
+		 * @param string $extra
+		 */
+		$sections_data = (array) apply_filters('kcas_sections_data', $sections_data, $location, $position, $extra);
+
 		if (empty($sections_data)) {
 			return '';
 		}
@@ -648,13 +663,20 @@ class KCAS_Frontend
 		foreach ($sections_data as $section_data) {
 			$post_id      = (int) $section_data['id'];
 			$section_post = get_post($post_id);
+			$force        = ! empty($section_data['force']);
 
-			if (! $section_post || 'publish' !== $section_post->post_status) {
+			if (! $section_post) {
+				continue;
+			}
+
+			// A forced item is a preview of the section being edited, so it is
+			// shown whatever its status or visibility settings say.
+			if (! $force && 'publish' !== $section_post->post_status) {
 				continue;
 			}
 
 			// ── Visibility check (feature 1e) ─────────────────────────────────
-			if (! $this->passes_visibility_check($post_id)) {
+			if (! $force && ! $this->passes_visibility_check($post_id)) {
 				continue;
 			}
 
