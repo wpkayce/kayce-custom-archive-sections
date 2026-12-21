@@ -43,6 +43,48 @@ class KCAS_Frontend
 	protected $meta_categories;
 
 	/**
+	 * Meta key holding how many posts a "between" section sits below.
+	 *
+	 * @var string
+	 */
+	const META_AFTER_POST = '_kcas_after_post';
+
+	/**
+	 * Fallback used when a "between" section has no stored offset, or a stored
+	 * offset that is out of range.
+	 *
+	 * @var int
+	 */
+	const DEFAULT_AFTER_POST = 3;
+
+	/**
+	 * Re-entrancy guard for between-posts output.
+	 *
+	 * Rendering a section calls setup_postdata(), which fires `the_post` on the
+	 * main query again. Without this flag that would re-enter the between-posts
+	 * callback from inside itself and recurse.
+	 *
+	 * @var bool
+	 */
+	protected $in_between_output = false;
+
+	/**
+	 * Between-posts slots already emitted this request, keyed
+	 * "location|extra|offset", so no slot can render twice.
+	 *
+	 * @var array
+	 */
+	protected $between_output = array();
+
+	/**
+	 * Highest zero-based index reached in the main loop, used to work out how
+	 * many posts actually rendered. -1 means the loop never ran.
+	 *
+	 * @var int
+	 */
+	protected $between_last_index = -1;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $post_type
@@ -72,7 +114,7 @@ class KCAS_Frontend
 		add_action('wp_enqueue_scripts', array($this, 'enqueue_frontend_assets'));
 
 		if (wp_is_block_theme()) {
-			add_filter('render_block', array($this, 'inject_around_query_block'), 10, 2);
+			add_filter('render_block', array($this, 'inject_around_query_block'), 10, 3);
 		} else {
 			add_action('get_header', array($this, 'register_loop_hooks'));
 			add_action('get_header', array($this, 'register_before_content_hooks'));
@@ -141,7 +183,18 @@ class KCAS_Frontend
 	public function register_loop_hooks()
 	{
 		add_action('loop_start', array($this, 'maybe_output_sections_before'));
-		add_action('loop_end',   array($this, 'maybe_output_sections_after'));
+
+		// "Between posts" (v2.5.0). `the_post` fires from WP_Query::setup_postdata()
+		// after next_post() has incremented the counter, so inside the callback
+		// $query->current_post is the index of the post that is about to render —
+		// and therefore also the count of posts already rendered above it. That
+		// makes it the exact boundary between two posts.
+		add_action('the_post', array($this, 'maybe_output_sections_between'), 10, 2);
+
+		// Priority 9 so a between section that outlived a short archive is flushed
+		// above any "After posts" section rather than below it.
+		add_action('loop_end', array($this, 'flush_pending_between_sections'), 9);
+		add_action('loop_end', array($this, 'maybe_output_sections_after'));
 	}
 
 	/**
@@ -253,6 +306,131 @@ class KCAS_Frontend
 		}
 	}
 
+	/**
+	 * Output "between posts" sections inside the loop (classic themes, v2.5.0).
+	 *
+	 * Fires once per post, immediately before that post's markup. Emitting here
+	 * at index N places the section after the N posts already rendered and
+	 * before the one about to render — the boundary a user means by
+	 * "after post N".
+	 *
+	 * @param WP_Post  $post  Post about to be rendered (unused).
+	 * @param WP_Query $query Query the post belongs to.
+	 */
+	public function maybe_output_sections_between($post, $query = null)
+	{
+		unset($post);
+
+		if (is_admin() || $this->in_between_output) {
+			return;
+		}
+
+		// Section rendering runs its own WP_Query, and setup_postdata() re-fires
+		// this hook on the main query. Both are excluded: the first by the
+		// is_main_query() test, the second by the re-entrancy flag above.
+		if (! $query instanceof WP_Query || ! $query->is_main_query()) {
+			return;
+		}
+
+		// Singular pages run a one-post loop; there is no "between" there.
+		if (is_singular()) {
+			return;
+		}
+
+		$index = (int) $query->current_post;
+		if ($index < 0) {
+			return;
+		}
+
+		if ($index > $this->between_last_index) {
+			$this->between_last_index = $index;
+		}
+
+		// Nothing can sit above the first post — that is what "Before posts" is.
+		if (0 === $index) {
+			return;
+		}
+
+		$this->output_between_slot($index);
+	}
+
+	/**
+	 * Flush between-posts sections whose offset the archive never reached.
+	 *
+	 * A section set to "after post 5" on a category holding three posts would
+	 * otherwise never appear, which reads as the plugin silently failing. It is
+	 * emitted after the last post instead, so the section is always visible
+	 * somewhere in the archive it was assigned to.
+	 *
+	 * @param WP_Query $query
+	 */
+	public function flush_pending_between_sections($query = null)
+	{
+		if (is_admin() || $this->in_between_output) {
+			return;
+		}
+
+		if (! $query instanceof WP_Query || ! $query->is_main_query()) {
+			return;
+		}
+
+		if (is_singular()) {
+			return;
+		}
+
+		$rendered = $this->between_last_index + 1;
+		if ($rendered < 1) {
+			return;
+		}
+
+		foreach ($this->resolve_locations() as $loc) {
+			foreach ($this->get_between_offsets($loc['location'], $loc['extra']) as $offset) {
+				// Offsets below the rendered count already had their slot.
+				if ($offset < $rendered) {
+					continue;
+				}
+				$this->output_between_slot($offset, array($loc));
+			}
+		}
+	}
+
+	/**
+	 * Emit the between-posts sections belonging to one slot, once per request.
+	 *
+	 * @param int        $offset    Number of posts the section sits below.
+	 * @param array|null $locations Locations to check, or null for the current page's.
+	 */
+	protected function output_between_slot($offset, $locations = null)
+	{
+		if (null === $locations) {
+			$locations = $this->resolve_locations();
+		}
+
+		if (empty($locations)) {
+			return;
+		}
+
+		$offset = (int) $offset;
+
+		$this->in_between_output = true;
+
+		foreach ($locations as $loc) {
+			$key = $loc['location'] . '|' . $loc['extra'] . '|' . $offset;
+			if (isset($this->between_output[$key])) {
+				continue;
+			}
+			$this->between_output[$key] = true;
+
+			$html = $this->get_sections_html($loc['location'], 'between', $loc['extra'], $offset);
+			if ('' !== $html) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo $html;
+			}
+		}
+
+		$this->in_between_output = false;
+	}
+
 	// =========================================================================
 	// Block / FSE theme pipeline
 	// =========================================================================
@@ -277,13 +455,50 @@ class KCAS_Frontend
 	 *     appear immediately before/after the post body text, not the featured
 	 *     image or title blocks that precede it in the template.
 	 *
-	 * @param string $block_content Rendered block HTML.
-	 * @param array  $block         Parsed block data.
+	 *  4. core/post-template and woocommerce/product-template (v2.5.0)
+	 *     Injects "between" sections into the rendered post list, before the
+	 *     item that follows the chosen post.
+	 *
+	 * @param string        $block_content Rendered block HTML.
+	 * @param array         $block         Parsed block data.
+	 * @param WP_Block|null $instance      Block instance, for inherited context.
 	 * @return string
 	 */
-	public function inject_around_query_block($block_content, $block)
+	public function inject_around_query_block($block_content, $block, $instance = null)
 	{
 		$block_name = isset($block['blockName']) ? $block['blockName'] : '';
+
+		// ── Path 4: "between posts" inside the rendered post list (v2.5.0) ───────
+		// Inner blocks render before their parent, so this runs before Path 1
+		// wraps the surrounding Query block. The two are independent.
+		if ('core/post-template' === $block_name || 'woocommerce/product-template' === $block_name) {
+			if (is_singular()) {
+				return $block_content;
+			}
+
+			// Only the list driven by the main archive query. The enclosing
+			// core/query or woocommerce/product-collection block passes its
+			// `query` attributes down as block context.
+			if (
+				! $instance instanceof WP_Block ||
+				empty($instance->context['query']['inherit'])
+			) {
+				return $block_content;
+			}
+
+			static $between_injected = false;
+			if ($between_injected) {
+				return $block_content;
+			}
+
+			$injected = $this->inject_between_into_list($block_content);
+
+			if ($injected !== $block_content) {
+				$between_injected = true;
+			}
+
+			return $injected;
+		}
 
 		// ── Path 1: archive pages via core/query (inherit:true) ──────────────────
 		// WooCommerce block templates list products with its own Product Collection
@@ -399,6 +614,175 @@ class KCAS_Frontend
 		return $block_content;
 	}
 
+	/**
+	 * Insert "between posts" sections into a rendered post list (v2.5.0).
+	 *
+	 * Sections are placed immediately BEFORE the item that follows the chosen
+	 * post rather than after that post's own closing tag. The two are the same
+	 * place on screen, and anchoring to an opening tag avoids having to pair
+	 * closing tags — post content routinely contains its own nested lists, so
+	 * counting `</li>` would land in the wrong spot.
+	 *
+	 * Each section is wrapped in its own list item: the post list is a <ul>, and
+	 * a bare <div> between list items is invalid markup that browsers reflow.
+	 *
+	 * @param string $block_content Rendered post list HTML.
+	 * @return string
+	 */
+	protected function inject_between_into_list($block_content)
+	{
+		$locations = $this->resolve_locations();
+		if (empty($locations)) {
+			return $block_content;
+		}
+
+		$item_offsets = $this->find_post_item_offsets($block_content);
+		$total        = count($item_offsets);
+
+		if (0 === $total) {
+			return $block_content;
+		}
+
+		// Collected as offset => HTML so several sections sharing one slot are
+		// inserted together and in order.
+		$inserts = array();
+		$tail    = '';
+
+		foreach ($locations as $loc) {
+			foreach ($this->get_between_offsets($loc['location'], $loc['extra']) as $offset) {
+				$html = $this->get_sections_html($loc['location'], 'between', $loc['extra'], $offset);
+				if ('' === $html) {
+					continue;
+				}
+
+				$html = '<li class="kcas-between-item">' . $html . '</li>';
+
+				if ($offset < $total) {
+					$at = $item_offsets[$offset];
+					if (! isset($inserts[$at])) {
+						$inserts[$at] = '';
+					}
+					$inserts[$at] .= $html;
+				} else {
+					// Offset past the last post: fall through to the end of the
+					// list, mirroring the classic-theme flush, so a section on a
+					// short archive still appears instead of silently vanishing.
+					$tail .= $html;
+				}
+			}
+		}
+
+		if (empty($inserts) && '' === $tail) {
+			return $block_content;
+		}
+
+		// Apply back to front so the earlier offsets are still accurate.
+		krsort($inserts, SORT_NUMERIC);
+		foreach ($inserts as $at => $html) {
+			$block_content = substr_replace($block_content, $html, $at, 0);
+		}
+
+		if ('' !== $tail) {
+			$close = strripos($block_content, '</ul>');
+			if (false !== $close) {
+				$block_content = substr_replace($block_content, $tail, $close, 0);
+			} else {
+				$block_content .= $tail;
+			}
+		}
+
+		return $block_content;
+	}
+
+	/**
+	 * Byte offsets of each top-level post item's opening <li> in a rendered list.
+	 *
+	 * Matched on the exact class token core and WooCommerce put on their list
+	 * items. A whole-token comparison matters: a substring test for
+	 * "wp-block-post" also matches "wp-block-post-title" and would count
+	 * elements inside a post rather than the posts themselves.
+	 *
+	 * @param string $html Rendered post list HTML.
+	 * @return int[] Offsets in document order.
+	 */
+	protected function find_post_item_offsets($html)
+	{
+		$offsets = array();
+
+		/**
+		 * Class tokens that mark one post in a rendered list.
+		 *
+		 * @param string[] $item_classes
+		 */
+		$item_classes = (array) apply_filters(
+			'kcas_post_item_classes',
+			array('wp-block-post', 'wc-block-product')
+		);
+
+		if (! preg_match_all('/<li\b[^>]*>/i', $html, $matches, PREG_OFFSET_CAPTURE)) {
+			return $offsets;
+		}
+
+		foreach ($matches[0] as $match) {
+			if (! preg_match('/\bclass\s*=\s*("|\')(.*?)\1/is', $match[0], $class_attr)) {
+				continue;
+			}
+
+			$tokens = preg_split('/\s+/', trim($class_attr[2]));
+			if (! is_array($tokens)) {
+				continue;
+			}
+
+			if (array_intersect($item_classes, $tokens)) {
+				$offsets[] = (int) $match[1];
+			}
+		}
+
+		return $offsets;
+	}
+
+	/**
+	 * Distinct offsets that "between" sections at this location ask for.
+	 *
+	 * @param string $location
+	 * @param string $extra
+	 * @return int[] Sorted ascending.
+	 */
+	protected function get_between_offsets($location, $extra = '')
+	{
+		$offsets = array();
+
+		foreach ($this->get_sections_data($location, 'between', $extra) as $section_data) {
+			$post_id = isset($section_data['id']) ? (int) $section_data['id'] : 0;
+			if (! $post_id) {
+				continue;
+			}
+			$offsets[] = $this->get_after_post_count($post_id);
+		}
+
+		$offsets = array_values(array_unique($offsets));
+		sort($offsets, SORT_NUMERIC);
+
+		return $offsets;
+	}
+
+	/**
+	 * How many posts a "between" section sits below.
+	 *
+	 * @param int $post_id Section post ID.
+	 * @return int At least 1.
+	 */
+	protected function get_after_post_count($post_id)
+	{
+		$after = (int) get_post_meta($post_id, self::META_AFTER_POST, true);
+
+		if ($after < 1) {
+			$after = self::DEFAULT_AFTER_POST;
+		}
+
+		return $after;
+	}
+
 	// =========================================================================
 	// Location resolution
 	// =========================================================================
@@ -485,6 +869,34 @@ class KCAS_Frontend
 			return array(array('location' => 'date_archives', 'extra' => ''));
 		}
 
+		// ── WooCommerce Shop page (v2.5.0) ────────────────────────────────────
+		// The shop page is either a product post-type archive or an ordinary
+		// page, depending on whether the active theme declares WooCommerce
+		// support: WooCommerce only gives the product post type an archive when
+		// it does. Both of those were the only ways to target the shop page
+		// before this location existed, so both are still returned alongside it
+		// and sections built that way keep working untouched.
+		//
+		// Placed ahead of is_post_type_archive() and is_page() for that reason.
+		// is_search() is resolved above, so a product search still counts as
+		// search results rather than as the shop.
+		if (function_exists('is_shop') && is_shop()) {
+			$locations = array(
+				array('location' => 'shop_page', 'extra' => ''),
+			);
+
+			if (is_post_type_archive()) {
+				$locations[] = array('location' => 'cpt_archives', 'extra' => 'product');
+			}
+
+			if (is_page()) {
+				$locations[] = array('location' => 'all_pages',      'extra' => '');
+				$locations[] = array('location' => 'specific_pages', 'extra' => (string) get_queried_object_id());
+			}
+
+			return $locations;
+		}
+
 		// ── CPT archives ──────────────────────────────────────────────────────
 		// is_post_type_archive() must come before is_singular() since CPT
 		// archive pages are not singular.
@@ -545,61 +957,55 @@ class KCAS_Frontend
 	// Core HTML builder
 	// =========================================================================
 
-	/**
-	 * Build and return the HTML for all sections matching a location + position.
-	 *
-	 * Caching strategy — two-phase:
-	 *
-	 *   Phase 1 (cached): WP_Query results — section post IDs and raw block
-	 *   markup. This is stored in a transient to eliminate repeated DB queries.
-	 *
-	 *   Phase 2 (always fresh): block rendering — apply_filters('the_content')
-	 *   is called on every request, never cached. This is intentional: WordPress
-	 *   generates dynamic layout class names (e.g. wp-container-*-is-layout-N)
-	 *   whose counter increments across blocks on the page. The corresponding CSS
-	 *   is output to wp_footer in the same request. If rendered HTML is cached and
-	 *   served on a later request, the class names no longer match the CSS — the
-	 *   layout breaks. Rendering fresh each time keeps class names and CSS in sync.
-	 *
-	 * Developer hooks are applied at every key stage.
-	 *
-	 * @param string $location One of the supported location slugs.
-	 * @param string $position 'before_content', 'before', or 'after'.
-	 * @param string $extra    Extra cache-key context (e.g. category ID).
-	 * @return string HTML string, or empty string if nothing to show.
-	 */
-	public function get_sections_html($location, $position, $extra = '')
-	{
-		$allowed_locations = array(
-			'blog_index',
-			'category_archives',
-			'specific_categories',
-			'single_post',
-			'tag_archives',
-			'author_archives',
-			'search_results',
-			'date_archives',
-			// v1.2.0
-			'front_page',
-			'all_pages',
-			'specific_pages',
-			'cpt_archives',
-			'cpt_singles',
-			// v2.1.0
-			'taxonomy_archives',
-			// v2.2.0
-			'specific_terms',
-		);
-		$allowed_positions = array('before_content', 'before', 'after');
+	/** Location slugs that may be rendered. */
+	const LOCATIONS = array(
+		'blog_index',
+		'category_archives',
+		'specific_categories',
+		'single_post',
+		'tag_archives',
+		'author_archives',
+		'search_results',
+		'date_archives',
+		// v1.2.0
+		'front_page',
+		'all_pages',
+		'specific_pages',
+		'cpt_archives',
+		'cpt_singles',
+		// v2.1.0
+		'taxonomy_archives',
+		// v2.2.0
+		'specific_terms',
+		// v2.5.0
+		'shop_page',
+	);
 
+	/** Position slugs that may be rendered. */
+	const POSITIONS = array('before_content', 'before', 'after', 'between');
+
+	/**
+	 * Fetch the section records for a location + position.
+	 *
+	 * This is phase 1 of the two-phase strategy described on get_sections_html():
+	 * the post IDs and raw block markup, read from the transient cache when
+	 * warm and from a WP_Query when not. Split out so the between-posts renderer
+	 * can read the offsets each section asks for without rendering anything.
+	 *
+	 * @param string $location
+	 * @param string $position
+	 * @param string $extra
+	 * @return array Items of ['id' => int, 'content' => string, 'force' => bool].
+	 */
+	protected function get_sections_data($location, $position, $extra = '')
+	{
 		if (
-			! in_array($location, $allowed_locations, true) ||
-			! in_array($position, $allowed_positions, true)
+			! in_array($location, self::LOCATIONS, true) ||
+			! in_array($position, self::POSITIONS, true)
 		) {
-			return '';
+			return array();
 		}
 
-		// ── Phase 1: query cache ──────────────────────────────────────────────
 		// Returns an array of ['id' => int, 'content' => string], or false on miss.
 		$sections_data = KCAS_Cache::get($location, $position, $extra);
 
@@ -635,15 +1041,63 @@ class KCAS_Frontend
 		 *
 		 * Applied after the cache is written, so anything added here is never
 		 * stored. An item may carry 'force' => true to skip the published and
-		 * visibility gates below. The preview uses that to show a draft or
-		 * deactivated section to the person editing it, and nothing else should.
+		 * visibility gates applied during rendering. The preview uses that to
+		 * show a draft or deactivated section to the person editing it, and
+		 * nothing else should.
 		 *
 		 * @param array  $sections_data Items of ['id' => int, 'content' => string, 'force' => bool].
 		 * @param string $location
 		 * @param string $position
 		 * @param string $extra
 		 */
-		$sections_data = (array) apply_filters('kcas_sections_data', $sections_data, $location, $position, $extra);
+		return (array) apply_filters('kcas_sections_data', $sections_data, $location, $position, $extra);
+	}
+
+	/**
+	 * Build and return the HTML for all sections matching a location + position.
+	 *
+	 * Caching strategy — two-phase:
+	 *
+	 *   Phase 1 (cached): WP_Query results — section post IDs and raw block
+	 *   markup. This is stored in a transient to eliminate repeated DB queries.
+	 *
+	 *   Phase 2 (always fresh): block rendering — apply_filters('the_content')
+	 *   is called on every request, never cached. This is intentional: WordPress
+	 *   generates dynamic layout class names (e.g. wp-container-*-is-layout-N)
+	 *   whose counter increments across blocks on the page. The corresponding CSS
+	 *   is output to wp_footer in the same request. If rendered HTML is cached and
+	 *   served on a later request, the class names no longer match the CSS — the
+	 *   layout breaks. Rendering fresh each time keeps class names and CSS in sync.
+	 *
+	 * Developer hooks are applied at every key stage.
+	 *
+	 * @param string   $location   One of the supported location slugs.
+	 * @param string   $position   'before_content', 'before', 'after' or 'between'.
+	 * @param string   $extra      Extra cache-key context (e.g. category ID).
+	 * @param int|null $after_post For 'between' only: return just the sections
+	 *                             sitting below this many posts.
+	 * @return string HTML string, or empty string if nothing to show.
+	 */
+	public function get_sections_html($location, $position, $extra = '', $after_post = null)
+	{
+		$sections_data = $this->get_sections_data($location, $position, $extra);
+
+		// ── Between posts: keep only the sections belonging to this slot ──────
+		// Each between section carries its own offset, so one location holds
+		// several slots and they must not be rendered as one group.
+		if ('between' === $position && null !== $after_post) {
+			$after_post = (int) $after_post;
+			$slot       = array();
+
+			foreach ($sections_data as $section_data) {
+				$post_id = isset($section_data['id']) ? (int) $section_data['id'] : 0;
+				if ($post_id && $this->get_after_post_count($post_id) === $after_post) {
+					$slot[] = $section_data;
+				}
+			}
+
+			$sections_data = $slot;
+		}
 
 		if (empty($sections_data)) {
 			return '';

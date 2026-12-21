@@ -49,6 +49,8 @@ $kcas_locations = array(
 	'taxonomy_archives',
 	// v2.2.0
 	'specific_terms',
+	// v2.5.0
+	'shop_page',
 );
 
 foreach ($kcas_locations as $kcas_location) {
@@ -56,6 +58,9 @@ foreach ($kcas_locations as $kcas_location) {
 }
 
 delete_option('kcas_cache_expiry_hours');
+
+// v2.5.0 — install date and review-request state.
+delete_option('kcas_review');
 
 // Cached section lists use hashed names, so they can only be found by prefix.
 global $wpdb;

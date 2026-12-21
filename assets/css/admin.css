@@ -263,6 +263,22 @@
 	padding: 8px 10px;
 }
 
+/* Four options (Position gained "Between posts" in v2.5.0) stack vertically —
+   four labels side by side are too narrow to read in the editor sidebar. */
+.kcas-btn-group--4 {
+	grid-template-columns: 1fr;
+}
+
+.kcas-btn-group--4 .kcas-btn-option + .kcas-btn-option {
+	border-left: none;
+	border-top: 1px solid #dcdcde;
+}
+
+.kcas-btn-group--4 .kcas-btn-option span {
+	justify-content: flex-start;
+	padding: 8px 10px;
+}
+
 .kcas-btn-option {
 	display: block;
 	cursor: pointer;
@@ -606,6 +622,30 @@ tr.kcas-sort-placeholder {
 
 tr.kcas-sort-placeholder td {
 	padding: 0 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════ */
+/* v2.5.0 — Between posts offset                                              */
+/* ═══════════════════════════════════════════════════════════════════════════ */
+
+.kcas-between-fields {
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid #f0f0f1;
+}
+
+.kcas-between-label {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: #8c8f94;
+}
+
+.kcas-between-fields input[type="number"] {
+	width: 80px;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════ */

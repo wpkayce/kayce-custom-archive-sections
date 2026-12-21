@@ -59,10 +59,12 @@ class KCAS_Admin
 		'taxonomy_archives',
 		// v2.2.0
 		'specific_terms',
+		// v2.5.0
+		'shop_page',
 	);
 
 	/** @var string[] */
-	private static $allowed_positions = array('before_content', 'before', 'after');
+	private static $allowed_positions = array('before_content', 'before', 'after', 'between');
 
 	/** @var string[] */
 	private static $allowed_visibilities = array('all', 'logged_in', 'logged_out');
@@ -218,6 +220,12 @@ class KCAS_Admin
 			$categories = array();
 		}
 
+		// v2.5.0 — how many posts a "between" section sits below.
+		$after_post = (int) get_post_meta($post->ID, KCAS_Frontend::META_AFTER_POST, true);
+		if ($after_post < 1) {
+			$after_post = KCAS_Frontend::DEFAULT_AFTER_POST;
+		}
+
 		$all_cats  = get_categories(array('hide_empty' => false, 'orderby' => 'name', 'order' => 'ASC'));
 		$all_pages = get_pages(array('sort_column' => 'post_title', 'sort_order' => 'ASC', 'post_status' => 'publish'));
 		$saved_pages = get_post_meta($post->ID, '_kcas_pages', true);
@@ -289,6 +297,10 @@ class KCAS_Admin
 		if (! is_array($saved_roles)) {
 			$saved_roles = array();
 		}
+		// v2.5.0 — the Shop page card is only offered when WooCommerce is active,
+		// since without it there is no shop page for a section to appear on.
+		$woocommerce_active = function_exists('wc_get_page_id');
+
 		// All WP roles, sorted by display name.
 		$all_roles = wp_roles()->roles;
 		uasort($all_roles, static function ($a, $b) {
@@ -421,6 +433,19 @@ class KCAS_Admin
 					</span>
 				</label>
 				<?php endforeach; ?>
+				<?php endif; ?>
+
+				<?php /* Group: WooCommerce (v2.5.0 — only when WooCommerce is active) */ ?>
+				<?php if ($woocommerce_active) : ?>
+				<div class="kcas-location-group-label"><?php esc_html_e('WooCommerce', 'kayce-custom-archive-sections'); ?></div>
+
+				<label class="kcas-location-card <?php echo esc_attr(('shop_page' === $location) ? 'is-selected' : ''); ?>">
+					<input type="radio" name="kcas_location" value="shop_page" <?php checked($location, 'shop_page'); ?> />
+					<span class="kcas-card-body">
+						<span class="dashicons dashicons-cart"></span>
+						<span class="kcas-card-label"><?php esc_html_e('Shop page', 'kayce-custom-archive-sections'); ?></span>
+					</span>
+				</label>
 				<?php endif; ?>
 
 			</div><!-- .kcas-location-grid -->
@@ -606,7 +631,7 @@ class KCAS_Admin
 				<span class="dashicons dashicons-sort"></span>
 				<?php esc_html_e('Position', 'kayce-custom-archive-sections'); ?>
 			</p>
-			<div class="kcas-btn-group kcas-btn-group--3">
+			<div class="kcas-btn-group kcas-btn-group--4">
 				<label class="kcas-btn-option <?php echo esc_attr(('before_content' === $position) ? 'is-selected' : ''); ?>">
 					<input type="radio" name="kcas_position" value="before_content" <?php checked($position, 'before_content'); ?> />
 					<span><span class="dashicons dashicons-layout"></span> <?php esc_html_e('After header', 'kayce-custom-archive-sections'); ?></span>
@@ -615,10 +640,31 @@ class KCAS_Admin
 					<input type="radio" name="kcas_position" value="before" <?php checked($position, 'before'); ?> />
 					<span><span class="dashicons dashicons-arrow-up-alt2"></span> <?php esc_html_e('Before posts', 'kayce-custom-archive-sections'); ?></span>
 				</label>
+				<label class="kcas-btn-option <?php echo esc_attr(('between' === $position) ? 'is-selected' : ''); ?>">
+					<input type="radio" name="kcas_position" value="between" <?php checked($position, 'between'); ?> />
+					<span><span class="dashicons dashicons-editor-insertmore"></span> <?php esc_html_e('Between posts', 'kayce-custom-archive-sections'); ?></span>
+				</label>
 				<label class="kcas-btn-option <?php echo esc_attr(('after' === $position) ? 'is-selected' : ''); ?>">
 					<input type="radio" name="kcas_position" value="after" <?php checked($position, 'after'); ?> />
 					<span><span class="dashicons dashicons-arrow-down-alt2"></span> <?php esc_html_e('After posts', 'kayce-custom-archive-sections'); ?></span>
 				</label>
+			</div>
+
+			<?php /* ── Between posts: how far down (v2.5.0) ── */ ?>
+			<div class="kcas-between-fields" id="kcas-between-row"
+				style="<?php echo esc_attr(('between' !== $position) ? 'display:none;' : ''); ?>">
+				<label class="kcas-between-label" for="kcas_after_post">
+					<?php esc_html_e('Show after post number', 'kayce-custom-archive-sections'); ?>
+				</label>
+				<input type="number" id="kcas_after_post" name="kcas_after_post"
+					class="small-text"
+					min="1" step="1"
+					value="<?php echo esc_attr($after_post); ?>" />
+				<p class="kcas-field-hint">
+					<?php esc_html_e('The section sits in the gap below this post in the list. Set it to 3 and the section appears between the third and fourth post.', 'kayce-custom-archive-sections'); ?>
+					<br />
+					<?php esc_html_e('If the page shows fewer posts than that, the section appears after the last one rather than disappearing.', 'kayce-custom-archive-sections'); ?>
+				</p>
 			</div>
 		</div>
 
@@ -838,6 +884,17 @@ class KCAS_Admin
 
 			case 'date_archives':
 				return get_year_link((int) gmdate('Y'));
+
+			// v2.5.0 — WooCommerce resolves the shop page for us, and it is the
+			// same URL whether the page is a product archive or a plain page.
+			case 'shop_page':
+				if (function_exists('wc_get_page_id')) {
+					$shop_id = (int) wc_get_page_id('shop');
+					if ($shop_id > 0) {
+						return get_permalink($shop_id);
+					}
+				}
+				return null;
 
 			case 'cpt_archives':
 				if ($post_id) {
@@ -1062,6 +1119,34 @@ class KCAS_Admin
 
 		update_post_meta($post_id, $this->meta_position, $position);
 
+		// ── Between posts: how many posts the section sits below (v2.5.0) ─────
+		// Only written while the position is 'between', matching how the
+		// picker-based locations leave their own meta alone when not selected.
+		if ('between' === $position) {
+			$stored = (int) get_post_meta($post_id, KCAS_Frontend::META_AFTER_POST, true);
+
+			if (isset($_POST['kcas_after_post'])) {
+				$after_post = (int) sanitize_text_field(wp_unslash($_POST['kcas_after_post']));
+			} else {
+				// A submission without the field, such as a programmatic save,
+				// must not reset an offset the user already chose.
+				$after_post = $stored;
+			}
+
+			if ($after_post < 1) {
+				$after_post = KCAS_Frontend::DEFAULT_AFTER_POST;
+			}
+
+			// Capped so a typo cannot push a section past any realistic archive
+			// and leave it rendering at the end of every page forever.
+			$max = (int) apply_filters('kcas_max_after_post', 100);
+			if ($after_post > $max) {
+				$after_post = $max;
+			}
+
+			update_post_meta($post_id, KCAS_Frontend::META_AFTER_POST, $after_post);
+		}
+
 		// ── Visibility ────────────────────────────────────────────────────────
 		$visibility = isset($_POST['kcas_visibility'])
 			? sanitize_text_field(wp_unslash($_POST['kcas_visibility']))
@@ -1185,6 +1270,7 @@ class KCAS_Admin
 					. ' data-active="'     . esc_attr('' === $active     ? '1'       : $active)     . '"'
 					. ' data-position="'   . esc_attr('' === $position   ? 'before'  : $position)   . '"'
 					. ' data-visibility="' . esc_attr('' === $visibility ? 'all'     : $visibility) . '"'
+					. ' data-after-post="' . esc_attr((string) max(1, (int) get_post_meta($post_id, KCAS_Frontend::META_AFTER_POST, true) ?: KCAS_Frontend::DEFAULT_AFTER_POST)) . '"'
 					. '></span>';
 				if ('1' === $active || '' === $active) {
 					echo '<span class="kcas-badge kcas-badge--active" title="' . esc_attr__('Active', 'kayce-custom-archive-sections') . '">&#10003; ' . esc_html__('Yes', 'kayce-custom-archive-sections') . '</span>';
@@ -1212,6 +1298,7 @@ class KCAS_Admin
 					'cpt_singles'         => esc_html__('CPT singles', 'kayce-custom-archive-sections'),
 					'taxonomy_archives'   => esc_html__('Taxonomy archives', 'kayce-custom-archive-sections'),
 					'specific_terms'      => esc_html__('Specific terms', 'kayce-custom-archive-sections'),
+					'shop_page'           => esc_html__('Shop page', 'kayce-custom-archive-sections'),
 				);
 				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				echo isset($labels[$location]) ? $labels[$location] : esc_html($location);
@@ -1274,9 +1361,27 @@ class KCAS_Admin
 				$pos_labels = array(
 					'before_content' => __('After header',  'kayce-custom-archive-sections'),
 					'before'         => __('Before posts',  'kayce-custom-archive-sections'),
+					'between'        => __('Between posts', 'kayce-custom-archive-sections'),
 					'after'          => __('After posts',   'kayce-custom-archive-sections'),
 				);
 				echo esc_html(isset($pos_labels[$position]) ? $pos_labels[$position] : __('Before posts', 'kayce-custom-archive-sections'));
+
+				if ('between' === $position) {
+					$after_post = (int) get_post_meta($post_id, KCAS_Frontend::META_AFTER_POST, true);
+					if ($after_post < 1) {
+						$after_post = KCAS_Frontend::DEFAULT_AFTER_POST;
+					}
+					printf(
+						'<br><span class="kcas-col-hint">%s</span>',
+						esc_html(
+							sprintf(
+								/* translators: %d: post number the section is shown below. */
+								__('After post %d', 'kayce-custom-archive-sections'),
+								$after_post
+							)
+						)
+					);
+				}
 				break;
 
 			case 'kcas_visibility':
@@ -1504,8 +1609,14 @@ class KCAS_Admin
 					<select name="kcas_position">
 						<option value="before_content"><?php esc_html_e('After header', 'kayce-custom-archive-sections'); ?></option>
 						<option value="before"><?php esc_html_e('Before posts', 'kayce-custom-archive-sections'); ?></option>
+						<option value="between"><?php esc_html_e('Between posts', 'kayce-custom-archive-sections'); ?></option>
 						<option value="after"><?php esc_html_e('After posts', 'kayce-custom-archive-sections'); ?></option>
 					</select>
+				</label>
+
+				<label class="kcas-qe-after-post">
+					<span class="title"><?php esc_html_e('After post', 'kayce-custom-archive-sections'); ?></span>
+					<input type="number" name="kcas_after_post" min="1" step="1" value="" />
 				</label>
 
 				<label>

@@ -4,6 +4,8 @@
  * 1. Location card grid — syncs is-selected class on `.kcas-location-card`.
  * 2. Button groups — syncs is-selected class on `.kcas-btn-option`.
  * 3. Location radio → show/hide: categories row, pages row, CPT row, position row.
+ *    Also hides "Between posts" on locations that have no post list.
+ * 3b. Position radio → show/hide the "after post number" field.
  * 4. Category search — live-filters the category list.
  * 4b. Page search — live-filters the specific-pages list.
  * 5. Category / page checkboxes — syncs is-checked class on `.kcas-cat-item`.
@@ -59,6 +61,9 @@
 					var radio = btn.querySelector( 'input[type="radio"]' );
 					if ( radio ) {
 						radio.checked = true;
+						// Clicking the label does not fire change on the radio,
+						// so dispatch it for the dependent-field listeners.
+						radio.dispatchEvent( new Event( 'change', { bubbles: true } ) );
 					}
 					syncBtnGroup();
 				} );
@@ -66,6 +71,24 @@
 
 			syncBtnGroup();
 		} );
+
+		// ── 3b. Position radio → the "after post number" field ────────────────
+		var betweenRow = document.getElementById( 'kcas-between-row' );
+
+		function syncBetweenRow() {
+			if ( ! betweenRow ) {
+				return;
+			}
+			var checked = document.querySelector( 'input[name="kcas_position"]:checked' );
+			betweenRow.style.display =
+				( checked && checked.value === 'between' ) ? '' : 'none';
+		}
+
+		document.querySelectorAll( 'input[name="kcas_position"]' ).forEach( function ( radio ) {
+			radio.addEventListener( 'change', syncBetweenRow );
+		} );
+
+		syncBetweenRow();
 
 		// ── 3. Location radio → show/hide dependent sections ────────────────
 		var categoriesRow = document.getElementById( 'kcas-categories-row' );
@@ -118,6 +141,54 @@
 			if ( positionDivider && positionDivider.classList.contains( 'kcas-divider' ) ) {
 				positionDivider.style.display = hasLocation ? '' : 'none';
 			}
+
+			// "Between posts" only means something where a list of posts is
+			// rendered. On a single post or a page there is nothing to sit
+			// between, so the option is hidden and a section already set to it
+			// falls back to "Before posts".
+			var betweenBtn = document.querySelector(
+				'.kcas-btn-option input[name="kcas_position"][value="between"]'
+			);
+
+			if ( betweenBtn ) {
+				var listLocations = [
+					'blog_index',
+					'category_archives',
+					'specific_categories',
+					'tag_archives',
+					'author_archives',
+					'search_results',
+					'date_archives',
+					'cpt_archives',
+					'taxonomy_archives',
+					'specific_terms',
+					'shop_page'
+				];
+				var hasList = listLocations.indexOf( value ) !== -1;
+				var label   = betweenBtn.closest( '.kcas-btn-option' );
+
+				if ( label ) {
+					label.style.display = hasList ? '' : 'none';
+				}
+
+				if ( ! hasList && betweenBtn.checked ) {
+					var fallback = document.querySelector(
+						'input[name="kcas_position"][value="before"]'
+					);
+					if ( fallback ) {
+						fallback.checked = true;
+						fallback.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+					}
+				}
+
+				var group = label ? label.parentElement : null;
+				if ( group && group.classList.contains( 'kcas-btn-group' ) ) {
+					group.classList.toggle( 'kcas-btn-group--4', hasList );
+					group.classList.toggle( 'kcas-btn-group--3', ! hasList );
+				}
+			}
+
+			syncBetweenRow();
 		}
 
 		if ( locationGrid ) {
@@ -328,6 +399,7 @@
 			var active     = dataSpan.getAttribute( 'data-active' );
 			var position   = dataSpan.getAttribute( 'data-position' );
 			var visibility = dataSpan.getAttribute( 'data-visibility' );
+			var afterPost  = dataSpan.getAttribute( 'data-after-post' );
 
 			var editRow = document.getElementById( 'edit-' + postId );
 			if ( ! editRow ) {
@@ -351,6 +423,28 @@
 			if ( visibilitySel ) {
 				visibilitySel.value = visibility || 'all';
 			}
+
+			// "After post" number, shown only while the position is "between".
+			var afterPostInput = editRow.querySelector( 'input[name="kcas_after_post"]' );
+			var afterPostLabel = editRow.querySelector( '.kcas-qe-after-post' );
+
+			function syncQuickEditAfterPost() {
+				if ( ! afterPostLabel || ! positionSel ) {
+					return;
+				}
+				afterPostLabel.style.display =
+					( positionSel.value === 'between' ) ? '' : 'none';
+			}
+
+			if ( afterPostInput ) {
+				afterPostInput.value = afterPost || '3';
+			}
+
+			if ( positionSel ) {
+				positionSel.addEventListener( 'change', syncQuickEditAfterPost );
+			}
+
+			syncQuickEditAfterPost();
 		};
 	}
 

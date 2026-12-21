@@ -46,6 +46,7 @@ class KCAS_Plugin {
 		require_once KCAS_PLUGIN_DIR . 'includes/class-kcas-settings.php';
 		require_once KCAS_PLUGIN_DIR . 'includes/class-kcas-block.php';
 		require_once KCAS_PLUGIN_DIR . 'includes/class-kcas-preview.php';
+		require_once KCAS_PLUGIN_DIR . 'includes/class-kcas-review.php';
 
 		new KCAS_CPT( self::POST_TYPE );
 		new KCAS_Settings( self::POST_TYPE );
@@ -79,6 +80,8 @@ class KCAS_Plugin {
 		new KCAS_Block( $frontend, self::POST_TYPE );
 
 		new KCAS_Preview( self::POST_TYPE );
+
+		new KCAS_Review( self::POST_TYPE );
 	}
 
 }

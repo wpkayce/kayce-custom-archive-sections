@@ -7,6 +7,25 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [2.5.0] — 2026-12-21
+
+### Added
+
+- **Between posts** position. A section can sit inside the post list rather than only above or below it, at an offset stored in `_kcas_after_post` (how many posts it sits below, default 3, capped by the `kcas_max_after_post` filter at 100). Implemented twice, once per rendering pipeline, and verified to produce identical ordering in both:
+  - Classic themes hook `the_post`, where `WP_Query::current_post` is both the index of the post about to render and the count of posts already rendered, making it the boundary between two posts. A re-entrancy flag is required because rendering a section calls `setup_postdata()`, which fires `the_post` on the main query again.
+  - Block themes post-process the rendered `core/post-template` (and `woocommerce/product-template`) and insert before the opening tag of the following post item, which avoids having to pair `</li>` tags against nested lists inside post content. Each section is wrapped in its own `<li>` so the list markup stays valid.
+- An offset past the end of a short archive falls through to after the last post rather than not rendering, in both pipelines.
+- **Shop page** location for WooCommerce, resolved through `is_shop()` ahead of `is_post_type_archive()` and `is_page()`. The branch also returns `cpt_archives`/`product` and the page locations so sections that already targeted the shop page either way keep working.
+- One-time review request (`KCAS_Review`), gated on the plugin's own screens, a fortnight since first admin load, at least one published section, and `edit_posts`. "Not now" snoozes for 30 days; the review link and "Don't ask again" both end it. Filter: `kcas_show_review_request`.
+- Filter `kcas_post_item_classes` for the class tokens that mark one post in a rendered list.
+
+### Changed
+
+- `KCAS_Frontend::get_sections_data()` split out of `get_sections_html()` so the between-posts renderer can read each section's offset without rendering. The allowed location and position lists moved to the `LOCATIONS` and `POSITIONS` class constants.
+- `get_sections_html()` takes a fourth `$after_post` argument, used only for the `between` position.
+- `render_block` filter now receives the `WP_Block` instance, so the post-template path can check `query.inherit` from block context.
+- Quick Edit gained the offset field. A save without the field present keeps the stored offset rather than resetting it.
+
 ## [2.4.0] — 2026-12-02
 
 ### Added
@@ -234,6 +253,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+[2.5.0]: https://github.com/wpkayce/kayce-custom-archive-sections/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/wpkayce/kayce-custom-archive-sections/compare/v2.3.1...v2.4.0
 [2.3.1]: https://github.com/wpkayce/kayce-custom-archive-sections/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/wpkayce/kayce-custom-archive-sections/compare/v2.2.1...v2.3.0

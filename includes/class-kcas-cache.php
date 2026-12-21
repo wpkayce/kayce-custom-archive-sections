@@ -47,6 +47,8 @@ class KCAS_Cache
 		'taxonomy_archives',
 		// v2.2.0
 		'specific_terms',
+		// v2.5.0
+		'shop_page',
 	);
 
 	/** @var string */
@@ -91,7 +93,7 @@ class KCAS_Cache
 	 * Retrieve a cached HTML string, or false on a cache miss.
 	 *
 	 * @param string $location Cache location slug.
-	 * @param string $position 'before' or 'after'.
+	 * @param string $position 'before_content', 'before', 'after' or 'between'.
 	 * @param string $extra    Optional extra context (e.g. category ID).
 	 * @return string|false
 	 */

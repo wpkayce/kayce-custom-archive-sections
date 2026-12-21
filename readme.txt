@@ -2,13 +2,13 @@
 Contributors: wpkayce
 Tags: category page, archive page, woocommerce category, content sections, block editor
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.0
+Stable tag: 2.5.0
 License: GPL-2.0+
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Add banners, sign-up forms and custom content to category, blog, tag and WooCommerce archive pages. No theme edits. Works with any theme.
+Add banners, sign-up forms and custom content before, between or after the posts on category, blog, tag and WooCommerce archive pages.
 
 == Description ==
 
@@ -36,6 +36,7 @@ It works with both **classic PHP themes** and modern **Full Site Editing (FSE) /
 * CPT singles — target individual posts of any custom post type
 * Custom taxonomy archives — target every term archive of any public custom taxonomy, including WooCommerce product categories and tags
 * Specific terms — target individual terms within any custom taxonomy, with a searchable term picker
+* WooCommerce Shop page, as a location of its own, so you do not have to know that the shop is really a product archive
 
 **Singular locations supported:**
 
@@ -45,7 +46,8 @@ It works with both **classic PHP themes** and modern **Full Site Editing (FSE) /
 
 **Display controls:**
 
-* **Before or after** the post loop — per section
+* **Four positions** per section: after the header, before the posts, between the posts, or after the posts
+* **Between posts placement**: choose the post number the section sits below, for example after the third post in the list
 * **Active / Inactive toggle** — publish a section without displaying it yet
 * **Visibility by login state** — show to everyone, logged-in users only, or logged-out visitors only
 * **Display scheduling** — optional From / To date pickers; sections outside their date range are automatically hidden
@@ -125,6 +127,18 @@ Both respect every display control (scheduling, roles, devices, login state).
 
 Yes. Choose **Custom taxonomy archives** and the product category taxonomy to show a section on every product category page, or **Specific terms** to pick individual categories. Set the position to show it above or below the products. See [how to add content to WooCommerce category pages](https://wpkayce.io/add-content-woocommerce-category-pages/).
 
+= Can I put a section in the middle of my posts? =
+
+Yes. Set the position to **Between posts** and choose the post number it sits below. Set it to 3 and the section appears between the third and fourth post in the list. If that page is showing fewer posts than the number you chose, the section appears after the last post rather than not showing at all.
+
+This works on classic themes and on block themes. In a grid layout the section spans the full width of the row, so it reads as a break in the list rather than as one more post card.
+
+= Can I add a section to the WooCommerce shop page? =
+
+Yes. Choose the **Shop page** location, which appears once WooCommerce is active. It covers the shop page whether your theme treats it as a product archive or as an ordinary page.
+
+If you already target the shop page by choosing CPT archives and the product post type, that still works and nothing needs changing.
+
 = Can I add a newsletter sign-up to my blog page? =
 
 Yes. Choose **Blog index** or **All categories** as the location, add your newsletter plugin's block to the section, and set the visibility to logged-out visitors if you like. See [how to add a banner or sign-up form](https://wpkayce.io/wordpress-category-page-banner/).
@@ -172,11 +186,25 @@ The included `uninstall.php` permanently deletes all Archive Section posts and t
 == Screenshots ==
 
 1. A section displayed above the post list on the blog index. Sections are ordinary block editor posts, so they inherit your theme's own styling.
-2. Every section at a glance — where each one appears, whether it sits before or after the posts, and who can see it. Drag the handle to reorder them.
+2. Every section at a glance: where each one appears, where it sits in relation to the posts, and who can see it. Drag the handle to reorder them.
 3. Editing a section. The Archive Section Settings panel sits beside your content, so you pick the target pages without leaving the editor.
 4. The full set of display controls: position, visibility by login state, a date range to show within, device targeting, and user roles.
 
 == Changelog ==
+
+= 2.5.0 =
+**New**
+
+* **Between posts.** A section can now sit inside the list of posts instead of only above or below it. Pick the post number it goes under, for example after the third post, and the section appears in that gap. Useful for a newsletter box or a promo that people reach while they are reading, rather than one they scroll past.
+* If the page shows fewer posts than the number you picked, the section appears after the last post instead of disappearing.
+* Works the same way on classic themes and on block themes, including grid layouts, where the section spans the full width rather than becoming another card in the grid.
+* **WooCommerce Shop page** is now a location of its own. Before this you had to choose CPT archives and then the product post type, which worked but was not something anyone would guess. Existing sections set up that way are unchanged and keep working.
+* A one-time review request appears on the plugin's own screens after a fortnight of use. "Not now" hides it for a month, "Don't ask again" hides it for good, and the `kcas_show_review_request` filter switches it off entirely.
+
+**For developers**
+
+* New filter `kcas_post_item_classes` controls which CSS classes mark one post in a rendered list, for themes that build their post lists differently.
+* New filter `kcas_max_after_post` caps the between-posts offset, which defaults to 100.
 
 = 2.4.0 =
 **New**
@@ -347,6 +375,9 @@ The included `uninstall.php` permanently deletes all Archive Section posts and t
 * `uninstall.php` for clean removal.
 
 == Upgrade Notice ==
+
+= 2.5.0 =
+Adds a Between posts position, so a section can sit inside the list of posts rather than only above or below it, and a WooCommerce Shop page location. Existing sections are unaffected and no migration is needed.
 
 = 2.4.0 =
 Adds a Preview link to the Archive Sections list and the section editor. It shows the section on a page it targets, including while it is still a draft or switched off. Nothing else changes and no migration is needed.

@@ -36,6 +36,42 @@
 	margin-top: 2em;
 }
 
+/* ── v2.5.0 Between posts ───────────────────────────────────────────────── */
+/*
+ * Block themes render the post list as a <ul>, so a section placed inside it
+ * is wrapped in its own <li> to keep the markup valid. That list item inherits
+ * the theme's post-item styling, which in a grid or multi-column layout would
+ * size it as one more card in the row. These rules strip the item chrome and
+ * make it span the full width instead, so the section reads as a break in the
+ * list rather than as an entry in it.
+ *
+ * Classic themes receive a plain wrapper and only need the same spanning
+ * behaviour in case the loop container is itself a grid.
+ */
+
+.kcas-between-item {
+	grid-column: 1 / -1;
+	-ms-grid-column-span: 99; /* IE fallback */
+	column-span: all;
+	float: none !important;
+	clear: both;
+	width: 100%;
+	max-width: 100%;
+	box-sizing: border-box;
+	list-style: none;
+	margin-left: 0;
+	padding-left: 0;
+}
+
+.kcas-archive-sections--between {
+	grid-column: 1 / -1;
+	column-span: all;
+	float: none !important;
+	clear: both;
+	margin-top: 2em;
+	margin-bottom: 2em;
+}
+
 /* ── Individual section ─────────────────────────────────────────────────── */
 
 .kcas-archive-section {
