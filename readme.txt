@@ -1,89 +1,89 @@
-=== Kayce Sections – Add Content to Category & Archive Pages ===
+=== Kayce Sections: Add Content to Category, Shop & Archive Pages ===
 Contributors: wpkayce
-Tags: category page, archive page, woocommerce category, content sections, block editor
+Tags: category page, archive page, category description, woocommerce category, shop page
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.6.0
+Stable tag: 2.6.1
 License: GPL-2.0+
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Add banners, sign-up forms and custom content before, between or after the posts on category, blog, tag and WooCommerce archive pages.
+Add a category description, banner, sign-up form or any content before, between or after posts on category, blog, shop and archive pages.
 
 == Description ==
 
 [Documentation](https://wpkayce.io/docs/kayce-custom-archive-sections/) | [Plugin page](https://wpkayce.io/plugins/kayce-custom-archive-sections/) | [Guides](https://wpkayce.io/category/wordpress-guides/) | [Support](https://wpkayce.io/support/?plugin=kayce-custom-archive-sections)
 
-Your theme decides what your blog index, category archives, tag pages and search results look like — and usually gives you nowhere to put your own content on them. Adding a newsletter sign-up beneath your blog feed, a disclaimer at the top of one particular category, or a seasonal banner that retires itself on a set date normally means editing theme files, and losing that work the next time the theme updates.
+Your theme decides what your blog index, category archives, tag pages and search results look like, and usually gives you nowhere to put your own content on them. Adding a newsletter sign-up beneath your blog feed, a disclaimer at the top of one particular category, or a seasonal banner that retires itself on a set date normally means editing theme files, and losing that work the next time the theme updates.
 
-**Kayce Sections** turns each of those into an ordinary WordPress post. Write it, publish it once, and tell it which pages it belongs on. Nothing is hard-coded into your theme, so nothing breaks when your theme changes.
+**Kayce Sections** adds content to category pages, archive pages and the WooCommerce shop page without theme edits. It turns each piece of content into an ordinary WordPress post. Write it, publish it once, and tell it which pages it belongs on. Nothing is hard-coded into your theme, so nothing breaks when your theme changes.
 
-Because each section is a regular post, you design it with the **block editor (Gutenberg)** or **Elementor** — there is no shortcode syntax to learn and no page-builder lock-in. You choose where it appears, whether it sits above or below the posts, and who gets to see it.
+Because each section is a regular post, you design it with the **block editor (Gutenberg)** or **Elementor**. There is no shortcode syntax to learn and no page-builder lock-in. You choose where it appears, whether it sits above, between or below the posts, and who gets to see it.
 
-It works with both **classic PHP themes** and modern **Full Site Editing (FSE) / block themes** like Twenty Twenty-Five — out of the box, with no extra configuration.
+It works with both **classic PHP themes** and modern **Full Site Editing (FSE) / block themes** like Twenty Twenty-Five, out of the box, with no extra configuration.
 
 **Archive locations supported:**
 
 * Blog index (Posts page)
 * Front page (static front page)
 * All category archives
-* Specific category archives — target individual categories with a built-in category picker
+* Specific category archives, so you can target individual categories with a built-in category picker
 * Tag archives
 * Author archives
 * Search results pages
 * Date archives
-* CPT archives — target the archive page of any custom post type
-* CPT singles — target individual posts of any custom post type
-* Custom taxonomy archives — target every term archive of any public custom taxonomy, including WooCommerce product categories and tags
-* Specific terms — target individual terms within any custom taxonomy, with a searchable term picker
+* CPT archives: target the archive page of any custom post type
+* CPT singles: target individual posts of any custom post type
+* Custom taxonomy archives: target every term archive of any public custom taxonomy, including WooCommerce product categories and tags
+* Specific terms: target individual terms within any custom taxonomy, with a searchable term picker
 * WooCommerce Shop page, as a location of its own, so you do not have to know that the shop is really a product archive
 
 **Singular locations supported:**
 
 * Single posts
 * All pages
-* Specific pages — target individual pages with a built-in page picker
+* Specific pages: target individual pages with a built-in page picker
 
 **Display controls:**
 
 * **Four positions** per section: after the header, before the posts, between the posts, or after the posts
 * **Between posts placement**: choose the post number the section sits below, for example after the third post in the list
-* **Active / Inactive toggle** — publish a section without displaying it yet
-* **Visibility by login state** — show to everyone, logged-in users only, or logged-out visitors only
-* **Display scheduling** — optional From / To date pickers; sections outside their date range are automatically hidden
-* **Device visibility** — show on Desktop, Tablet, Mobile, or any combination; implemented in CSS, works with all caching setups
-* **User role targeting** — restrict a section to specific WordPress user roles (e.g. Subscriber, Editor, Administrator)
+* **Active / Inactive toggle**: publish a section without displaying it yet
+* **Visibility by login state**: show to everyone, logged-in users only, or logged-out visitors only
+* **Display scheduling**: optional From / To date pickers; sections outside their date range are automatically hidden
+* **Device visibility**: show on Desktop, Tablet, Mobile, or any combination; implemented in CSS, works with all caching setups
+* **User role targeting**: restrict a section to specific WordPress user roles (e.g. Subscriber, Editor, Administrator)
 
 **Admin experience:**
 
 * **Sixteen ready made patterns** offered the moment you create a section, so you start from a working heading, banner, sign up form or notice instead of an empty editor. The heading patterns fill in the page or archive title themselves. They are in the block inserter too, under Kayce Sections.
 * At-a-glance list table with Active, Location, Position, and Visibility columns
-* **Drag-drop reordering** — drag the ☰ handle to reorder sections; order saves instantly with no page reload
+* **Drag-drop reordering**: drag the ☰ handle to reorder sections; order saves instantly with no page reload
 * One-click **Duplicate** action to clone any section as a draft
 * **Preview link** in the meta box that jumps straight to the relevant archive page
 * Display order controlled via drag-drop or the standard **Order** field (Page Attributes)
 
 **Embedding a section manually:**
 
-* **Archive Section block** — pick a section from a dropdown and drop it anywhere, including Full Site Editing templates; the content is rendered on page load, so it always reflects the section as it is now
-* `[kcas_section id="X"]` — the same thing as a shortcode, for classic editor and page builder content
+* **Archive Section block**: pick a section from a dropdown and drop it anywhere, including Full Site Editing templates; the content is rendered on page load, so it always reflects the section as it is now
+* `[kcas_section id="X"]`: the same thing as a shortcode, for classic editor and page builder content
 
 Both respect every display control (scheduling, roles, devices, login state).
 
 **Performance & security:**
 
-* **Transient caching** — sections are cached per location, position, and login state; cache is busted automatically when a section is saved or the plugin is deactivated
+* **Transient caching**: sections are cached per location, position, and login state; cache is busted automatically when a section is saved or the plugin is deactivated
 * Admin CSS and JavaScript load **only on the Archive Sections screens**; front-end CSS and JavaScript load only once you have published a section, and block themes need no script at all
 * All inputs validated against whitelists; category IDs cast with `absint()`; nonces verified with `sanitize_key()`
 * Works with all standard caching plugins
 
 **For developers:**
 
-* `kcas_query_args` — filter the WP_Query args before sections are fetched
-* `kcas_section_html` — filter the HTML of an individual section
-* `kcas_sections_html` — filter the complete output wrapper HTML
-* `kcas_before_sections` — action fires before the sections wrapper is output
-* `kcas_after_sections` — action fires after the sections wrapper is output
+* `kcas_query_args`: filter the WP_Query args before sections are fetched
+* `kcas_section_html`: filter the HTML of an individual section
+* `kcas_sections_html`: filter the complete output wrapper HTML
+* `kcas_before_sections`: action fires before the sections wrapper is output
+* `kcas_after_sections`: action fires after the sections wrapper is output
 * Sections are wrapped in `<section class="kcas-archive-section" id="kcas-section-{ID}">` and `<div class="kcas-archive-sections kcas-archive-sections--{before|after}">` for easy CSS targeting
 
 **Perfect for:**
@@ -113,12 +113,12 @@ Both respect every display control (scheduling, roles, devices, login state).
 1. After activation, go to **Archive Sections → Add New** in the admin menu.
 2. Write or design your section content using the block editor or Elementor.
 3. In the **Archive Section Settings** meta box on the right, configure:
-   * **Location** — choose which archive page(s) to target. Selecting *Specific Categories* reveals a category picker.
-   * **Position** — before or after the post loop.
-   * **Active** — tick to enable the section immediately.
-   * **Visibility** — show to everyone, logged-in users only, or logged-out visitors only.
+   * **Location**: choose which archive page(s) to target. Selecting *Specific Categories* reveals a category picker.
+   * **Position**: after the header, before the posts, between the posts or after the posts.
+   * **Active**: tick to enable the section immediately.
+   * **Visibility**: show to everyone, logged-in users only, or logged-out visitors only.
 4. Click **Publish**.
-5. Visit the matching archive page — your section will appear automatically.
+5. Visit the matching archive page. Your section will appear automatically.
 
 **Tip:** Use the **Order** field (Page Attributes panel) to control display order when multiple sections share the same location and position. Lower numbers appear first.
 
@@ -128,15 +128,19 @@ Both respect every display control (scheduling, roles, devices, login state).
 
 Yes. Choose **Custom taxonomy archives** and the product category taxonomy to show a section on every product category page, or **Specific terms** to pick individual categories. Set the position to show it above or below the products. See [how to add content to WooCommerce category pages](https://wpkayce.io/add-content-woocommerce-category-pages/).
 
+= How do I add a description below the products on a category page? =
+
+Choose **Specific terms**, pick the product category, and set the position to **After posts**. Long text then sits under the products, so shoppers see the products first. You can use headings, images and FAQs, which the built-in category description box has no editor for. See [how to put a category description below the products](https://wpkayce.io/woocommerce-category-description-below-products/).
+
 = Can I put a section in the middle of my posts? =
 
 Yes. Set the position to **Between posts** and choose the post number it sits below. Set it to 3 and the section appears between the third and fourth post in the list. If that page is showing fewer posts than the number you chose, the section appears after the last post rather than not showing at all.
 
-This works on classic themes and on block themes. In a grid layout the section spans the full width of the row, so it reads as a break in the list rather than as one more post card.
+This works on classic themes and on block themes. In a grid layout the section spans the full width of the row, so it reads as a break in the list rather than as one more post card. See [how to insert content between posts](https://wpkayce.io/insert-content-between-posts-wordpress/).
 
 = Can I add a section to the WooCommerce shop page? =
 
-Yes. Choose the **Shop page** location, which appears once WooCommerce is active. It covers the shop page whether your theme treats it as a product archive or as an ordinary page.
+Yes. Choose the **Shop page** location, which appears once WooCommerce is active. It covers the shop page whether your theme treats it as a product archive or as an ordinary page. See [how to add content to the shop page](https://wpkayce.io/add-content-woocommerce-shop-page/).
 
 If you already target the shop page by choosing CPT archives and the product post type, that still works and nothing needs changing.
 
@@ -146,7 +150,7 @@ Yes. Choose **Blog index** or **All categories** as the location, add your newsl
 
 = Does this work with any theme? =
 
-Yes — including Full Site Editing (block) themes like Twenty Twenty-Five. The plugin automatically detects whether your active theme is a classic or block theme and uses the correct rendering pipeline for each.
+Yes, including Full Site Editing (block) themes like Twenty Twenty-Five. The plugin automatically detects whether your active theme is a classic or block theme and uses the correct rendering pipeline for each.
 
 = Can I use Elementor to design my sections? =
 
@@ -170,7 +174,7 @@ Set the **Order** value in the Page Attributes panel (lower numbers appear first
 
 = Will the sections appear on the front end straight away? =
 
-Yes — as soon as you publish an active section with a location and position set, it will appear on the matching archive page. The transient cache is cleared automatically on save.
+Yes. As soon as you publish an active section with a location and position set, it will appear on the matching archive page. The transient cache is cleared automatically on save.
 
 = Does the plugin add any database tables? =
 
@@ -192,6 +196,10 @@ The included `uninstall.php` permanently deletes all Archive Section posts and t
 4. The full set of display controls: position, visibility by login state, a date range to show within, device targeting, and user roles.
 
 == Changelog ==
+
+= 2.6.1 =
+* Clearer plugin name and description, so it's easier to find when you search for category page, shop page or category description content. The plugin works the same, and your sections are unchanged.
+* New FAQ about showing a category description below the products, and corrected setup steps that listed only two of the four positions.
 
 = 2.6.0 =
 **New**

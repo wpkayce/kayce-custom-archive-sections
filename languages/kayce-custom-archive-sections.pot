@@ -2,20 +2,20 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: Kayce Sections – Add Content to Category & Archive Pages 2.5.0\n"
+"Project-Id-Version: Kayce Sections: Add Content to Category, Shop & Archive Pages 2.6.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/kayce-custom-archive-sections\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T10:30:27+00:00\n"
+"POT-Creation-Date: 2026-12-27T11:28:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.9.0\n"
 "X-Domain: kayce-custom-archive-sections\n"
 
 #. Plugin Name of the plugin
-msgid "Kayce Sections – Add Content to Category & Archive Pages"
+msgid "Kayce Sections: Add Content to Category, Shop & Archive Pages"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -583,6 +583,369 @@ msgstr ""
 msgid "Reusable content sections displayed on archive pages."
 msgstr ""
 
+#: includes/class-kcas-patterns.php:80
+msgid "Kayce Sections"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:81
+msgid "Starting points for content you add to archives, pages and posts."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:251
+msgid "Never miss a post"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:252
+msgid "New articles land in your inbox as soon as they go up. No spam, and you can unsubscribe whenever you like."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:253
+#: includes/class-kcas-patterns.php:647
+msgid "Subscribe"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:257
+msgid "Newsletter sign up"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:258
+msgid "A bordered box inviting readers to subscribe. Works well after the posts on a blog or category archive."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:273
+msgid "Winter sale, up to 40 percent off"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:274
+msgid "Add your own offer here. Set a start and end date on this section and it will retire itself when the sale is over."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:275
+msgid "Shop the sale"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:279
+msgid "Promotional banner"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:280
+msgid "A coloured banner with a heading and a button. Pair it with the schedule so it appears and disappears on its own."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:297
+msgid "About this section"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:298
+msgid "Tell readers what they will find here and why it is worth their time. Two or three sentences is usually plenty, and it gives search engines something to work with on a page that is otherwise just a list of links."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:304
+msgid "Archive introduction"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:305
+msgid "An image beside a short introduction. Good above the posts on a category or tag archive."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:321
+msgid "Please note:"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:321
+msgid "some of the links below are affiliate links. If you buy through them we may earn a commission, at no extra cost to you."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:326
+msgid "Notice or disclosure"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:327
+msgid "A small strip for an affiliate disclosure, a disclaimer or a standing notice. Sits neatly above the posts."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:345
+msgid "That is everything, for now"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:346
+msgid "Reached the end of the list? There is more to read elsewhere on the site."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:347
+msgid "Browse all articles"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:351
+msgid "End of feed call to action"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:352
+msgid "A divider and a prompt for readers who scrolled to the bottom. Use it in the after the posts position."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:380
+#: includes/class-kcas-patterns.php:405
+msgid "Browse by topic"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:384
+msgid "Getting started"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:385
+msgid "First steps"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:386
+msgid "Setting up"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:387
+msgid "Common questions"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:390
+msgid "Guides"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:391
+msgid "How to guides"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:392
+msgid "Tutorials"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:393
+msgid "Walkthroughs"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:396
+msgid "More"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:397
+msgid "Reviews"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:398
+msgid "News"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:399
+msgid "Resources"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:406
+msgid "Three columns of links to your main categories. Helps readers who landed on one archive find the others."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:422
+msgid "Free delivery this week."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:423
+msgid "Put your announcement here, then set this section to the pages you want it on."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:429
+msgid "Page top announcement"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:430
+msgid "A slim bar for the top of a page. Choose the after the header position and point it at specific pages, or all pages."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:448
+msgid "Still have a question?"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:449
+msgid "We usually reply within one working day. Tell us what you are trying to do and we will point you the right way."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:454
+msgid "Get in touch"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:462
+msgid "Contact call to action"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:463
+msgid "A short prompt beside a button. Sits well at the foot of an about page, a service page or a support archive."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:480
+msgid "Written by your name"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:481
+msgid "A sentence or two about who you are and why you write about this. Add a photo on the left and a link to your other work."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:487
+msgid "About the author"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:488
+msgid "A small photo and biography. Use it after the posts on an author archive, or at the foot of single posts."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:522
+msgid "Company"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:523
+msgid "About us"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:524
+msgid "Contact"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:525
+msgid "Careers"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:528
+msgid "Help"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:529
+#: kayce-custom-archive-sections.php:98
+msgid "Support"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:530
+msgid "Delivery"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:531
+msgid "Returns"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:534
+msgid "Legal"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:535
+msgid "Privacy policy"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:536
+msgid "Terms of service"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:537
+msgid "Cookies"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:543
+msgid "Footer link band"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:544
+msgid "Columns of links with a divider above. Use the after the posts position on all pages for a band above the theme footer."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:573
+msgid "Page heading with breadcrumbs"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:574
+msgid "Breadcrumbs above the page title, with a rule underneath. Use the after the header position. Best on themes that do not print the title themselves, or you will see it twice."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:590
+msgid "One line under the title saying what the page is for. Delete this if the title says enough on its own."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:594
+msgid "Page heading band"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:595
+msgid "The page title centred on a tinted band with a line underneath. A hero strip for pages whose theme heading looks bare. Hide the theme title first, or it will appear twice."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:615
+msgid "A sentence about this archive. Readers who arrive from search often land here first, so tell them what the list below covers."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:619
+msgid "Archive heading with breadcrumbs"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:620
+msgid "Breadcrumbs, the archive title and a short description. The title fills itself in, for example Category: News. Use it above the posts."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:645
+msgid "Email address"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:646
+msgid "you@example.com"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:660
+msgid "Get the next one by email"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:661
+msgid "One email per post, nothing else, and unsubscribing takes one click."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:666
+msgid "Newsletter sign up with email field"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:667
+msgid "A real sign up form with an email field. Point the HTML block's action at your mailing list provider before publishing. Needs an administrator account: WordPress strips form fields when anyone else saves."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:689
+msgid "Something worth announcing"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:692
+msgid "Add a background image from the toolbar, then write your own line here."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:694
+msgid "Find out more"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:700
+msgid "Image banner"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:701
+msgid "A full width banner ready for a background image, with a heading and a button over it. Works as it is until you add the picture."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:720
+msgid "Free delivery over 5000 rupees"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:721
+msgid "One line of detail, small print or a deadline goes here."
+msgstr ""
+
+#: includes/class-kcas-patterns.php:726
+msgid "Start shopping"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:734
+msgid "Split banner"
+msgstr ""
+
+#: includes/class-kcas-patterns.php:735
+msgid "A message beside a button on a tinted band. Shorter than the promotional banner, so it suits the top of a shop or category page."
+msgstr ""
+
 #: includes/class-kcas-preview.php:219
 msgid "Previewing:"
 msgstr ""
@@ -668,10 +1031,6 @@ msgstr ""
 
 #: kayce-custom-archive-sections.php:78
 msgid "Sections"
-msgstr ""
-
-#: kayce-custom-archive-sections.php:98
-msgid "Support"
 msgstr ""
 
 #: assets/js/block.js:35

@@ -7,6 +7,15 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [2.6.1] — 2026-12-27
+
+### Changed
+
+- Display name is now **Kayce Sections: Add Content to Category, Shop & Archive Pages**, with new tags and short description for WordPress.org search. The slug and text domain are unchanged.
+- Readme: new FAQ on showing a category description below the products, setup steps list all four positions, dashes removed.
+
+---
+
 ## [2.6.0] — 2026-12-27
 
 ### Added
