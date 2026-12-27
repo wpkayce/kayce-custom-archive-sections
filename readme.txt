@@ -4,7 +4,7 @@ Tags: category page, archive page, woocommerce category, content sections, block
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.5.0
+Stable tag: 2.6.0
 License: GPL-2.0+
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,7 @@ It works with both **classic PHP themes** and modern **Full Site Editing (FSE) /
 
 **Admin experience:**
 
+* **Sixteen ready made patterns** offered the moment you create a section, so you start from a working heading, banner, sign up form or notice instead of an empty editor. The heading patterns fill in the page or archive title themselves. They are in the block inserter too, under Kayce Sections.
 * At-a-glance list table with Active, Location, Position, and Visibility columns
 * **Drag-drop reordering** — drag the ☰ handle to reorder sections; order saves instantly with no page reload
 * One-click **Duplicate** action to clone any section as a draft
@@ -191,6 +192,18 @@ The included `uninstall.php` permanently deletes all Archive Section posts and t
 4. The full set of display controls: position, visibility by login state, a date range to show within, device targeting, and user roles.
 
 == Changelog ==
+
+= 2.6.0 =
+**New**
+
+* **Ready made patterns.** Creating a section now offers a set of starting points instead of a blank editor. There are sixteen, grouped into headings, banners, sign ups and the rest.
+* **Headings that fill themselves in.** Page heading with breadcrumbs, page heading band, and archive heading. The archive one prints the real title of whatever archive it lands on, for example Category: News, and the page ones print the page title, so a single section covers every page you point it at. Both can show breadcrumbs.
+* **Banners.** A promotional banner, a split banner with the message beside the button, an image banner ready for a background picture, and a slim announcement bar for the top of a page.
+* **Sign ups.** A newsletter box with a button, and a newsletter form with a real email field. Point the form at your mailing list provider before you publish it. The field needs an administrator account, because WordPress strips form markup when anyone without the unfiltered_html capability saves a post.
+* **The rest.** Archive introduction, notice or disclosure, end of feed call to action, browse by topic, contact prompt, author biography, and a footer link band.
+* The same patterns appear in the block inserter under "Kayce Sections" whenever you are editing a section, so you can add another to a section you have already built.
+* They are built from core blocks only, ship no images and set no brand colours, so they pick up your theme's fonts and spacing instead of fighting them. Image blocks are left empty on purpose, ready for your own picture.
+* Patterns are limited to sections, so they never appear while you are editing an ordinary post or page.
 
 = 2.5.0 =
 **New**

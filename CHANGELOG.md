@@ -7,6 +7,29 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [2.6.0] — 2026-12-27
+
+### Added
+
+- **Section patterns** (`KCAS_Patterns`). Sixteen ready made starting points for section content, registered through WordPress core's own pattern API rather than a bespoke importer, so the inserter UI, previews, search and insertion are all core behaviour and there is no new admin screen to maintain:
+  - Headings: `page-heading`, `page-heading-band`, `archive-heading`.
+  - Banners: `promo-banner`, `split-banner`, `image-banner`, `page-top-announcement`.
+  - Sign ups: `newsletter-form`, `newsletter-signup`.
+  - Other: `archive-intro`, `content-notice`, `end-of-feed-cta`, `browse-topics`, `contact-cta`, `about-the-author`, `page-footer-links`.
+  - Registered against `postTypes => ['kcas_section']`, which confines them to sections and keeps them out of the inserter for ordinary posts and pages. Verified: a new post offers 12 patterns and none of these.
+  - Registered against `blockTypes => ['core/post-content']`, which is what puts them on the "choose a pattern" screen that opens with a new, empty section. That screen is the point of the feature: a blank editor is the step people abandon.
+  - Grouped under a `kayce-sections` pattern category.
+- The three heading patterns use dynamic core blocks, so one section serves every page it is placed on: `core/post-title` on singular locations, `core/query-title` with `type: archive` on archives, and `core/breadcrumbs` on both. This works from inside a section because `KCAS_Frontend` already injects `postId` and `postType` as block context on singular pages and clears them elsewhere. `core/query-title` reads the main query instead, so it needs no context. Titles sit at heading level 2 deliberately: most themes already print an h1, and the pattern descriptions say so.
+- `newsletter-form` carries a real `<form>` with an email field, in a `core/html` block, with the action left as a placeholder and an HTML comment next to it saying to replace it.
+
+### Notes
+
+- Registration runs on `init` unconditionally rather than behind `is_admin()`, because the editor reads patterns over the REST API, where `is_admin()` is false.
+- Markup was checked against the save output of current core blocks: `wp-block-heading` on headings, `wp-element-button` on button links, `wp-block-list` with `core/list-item` children, `has-alpha-channel-opacity` on separators, and `is-stacked-on-mobile` with an explicit `grid-template-columns` on media and text. All 16 patterns parse on WordPress 7.2 with zero invalid blocks across 101 blocks.
+- `newsletter-form` only keeps its field for users with `unfiltered_html`, normally administrators on a single site install. `wp_kses` strips `form`, `input` and `select` for everyone else, and widening that filter would let lower privileged users publish forms, so the limitation is documented in the pattern description rather than worked around. A server rendered block would remove it.
+- Inline styles in that form avoid `currentColor` tricks and `mix-blend-mode`, both of which `safecss_filter_attr` strips, which would have left white text on a white button on dark themes.
+- The image banner sets its button colours explicitly. Left to the theme, a dark button on the dark overlay was close to invisible.
+
 ## [2.5.0] — 2026-12-21
 
 ### Added

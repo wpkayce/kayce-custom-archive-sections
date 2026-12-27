@@ -47,6 +47,7 @@ class KCAS_Plugin {
 		require_once KCAS_PLUGIN_DIR . 'includes/class-kcas-block.php';
 		require_once KCAS_PLUGIN_DIR . 'includes/class-kcas-preview.php';
 		require_once KCAS_PLUGIN_DIR . 'includes/class-kcas-review.php';
+		require_once KCAS_PLUGIN_DIR . 'includes/class-kcas-patterns.php';
 
 		new KCAS_CPT( self::POST_TYPE );
 		new KCAS_Settings( self::POST_TYPE );
@@ -82,6 +83,11 @@ class KCAS_Plugin {
 		new KCAS_Preview( self::POST_TYPE );
 
 		new KCAS_Review( self::POST_TYPE );
+
+		// Ready made starting points, shown in the editor when a section is
+		// created or edited. Registration only, so it costs nothing on the
+		// front end beyond the array itself.
+		new KCAS_Patterns( self::POST_TYPE );
 	}
 
 }
